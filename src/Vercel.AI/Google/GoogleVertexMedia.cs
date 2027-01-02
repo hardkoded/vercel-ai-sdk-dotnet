@@ -714,51 +714,31 @@ public sealed class GoogleVertexSpeechTranscriptionModel : ITranscriptionModel, 
 
     private static RecognizeOptions ReadOptions(JsonElement providerOptions)
     {
-        if (providerOptions.ValueKind != JsonValueKind.Object)
+        if (
+            GoogleTranscriptionOptionsJson.Parse(
+                providerOptions,
+                GoogleVertexTranscriptionModelOptions.Shape,
+                OptionNamespaces
+            )
+            is not { } section
+        )
         {
             return new RecognizeOptions();
         }
 
-        foreach (var name in OptionNamespaces)
+        return new RecognizeOptions
         {
-            if (
-                providerOptions.TryGetProperty(name, out var section)
-                && section.ValueKind == JsonValueKind.Object
-            )
-            {
-                string[]? codes = null;
-                if (
-                    section.TryGetProperty("languageCodes", out var list)
-                    && list.ValueKind == JsonValueKind.Array
-                )
-                {
-                    codes = list.EnumerateArray()
-                        .Where(item => item.ValueKind == JsonValueKind.String)
-                        .Select(item => item.GetStringValue()!)
-                        .ToArray();
-                }
-
-                return new RecognizeOptions
-                {
-                    LanguageCodes = codes,
-                    EnableAutomaticPunctuation = Bool(section, "enableAutomaticPunctuation"),
-                    EnableWordTimeOffsets = Bool(section, "enableWordTimeOffsets"),
-                    Region = GoogleJson.String(section, "region"),
-                };
-            }
-        }
-
-        return new RecognizeOptions();
+            LanguageCodes = section.TryGetProperty("languageCodes", out var list)
+                ? list.EnumerateArray().Select(item => item.GetStringValue()!).ToArray()
+                : null,
+            EnableAutomaticPunctuation = Bool(section, "enableAutomaticPunctuation"),
+            EnableWordTimeOffsets = Bool(section, "enableWordTimeOffsets"),
+            Region = GoogleJson.String(section, "region"),
+        };
     }
 
-    private static bool? Bool(JsonElement section, string name)
-    {
-        return
-            section.TryGetProperty(name, out var value)
-            && (value.ValueKind == JsonValueKind.True || value.ValueKind == JsonValueKind.False)
-            ? value.GetBoolean()
-            : null;
-    }
+    private static bool? Bool(JsonElement section, string name) =>
+        section.TryGetProperty(name, out var value) ? value.GetBoolean() : null;
 
     private sealed class RecognizeOptions
     {
@@ -861,6 +841,7 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
             );
         }
 
+        var googleOptions = ParseOptions(call.ProviderOptionsElement);
         var body = new JsonObject
         {
             ["contents"] = new JsonArray
@@ -884,7 +865,10 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
         };
         var warnings = new List<OperationWarning>();
         var wantsWord = call.TimestampGranularities?.Contains("word") == true;
-        var wordTimestamp = WordTimestampOption(call.ProviderOptionsElement);
+        bool? wordTimestamp =
+            googleOptions is { } parsed && parsed.TryGetProperty("wordTimestamp", out var value)
+                ? value.GetBoolean()
+                : null;
         if (wantsWord && wordTimestamp == false)
         {
             warnings.Add(
@@ -905,10 +889,7 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
             );
         }
 
-        if (
-            TranscriptionConfig(call.ProviderOptionsElement, wantsWord && wordTimestamp == null) is
-            { } config
-        )
+        if (TranscriptionConfig(googleOptions, wantsWord && wordTimestamp == null) is { } config)
         {
             body["generationConfig"] = new JsonObject { ["audioTranscriptionConfig"] = config };
         }
@@ -1046,6 +1027,7 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
 
         var timestamp = _provider.Clock().UtcDateTime;
         var warnings = new List<OperationWarning>();
+        var googleOptions = ParseOptions(call.ProviderOptionsElement);
         ValidateLiveInputAudioFormat(call.InputAudioFormat);
 
         // Vertex Live authenticates with the same OAuth Bearer header the HTTP surface uses.
@@ -1073,14 +1055,14 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
             UriKind.Absolute
         );
 
-        var manualActivityDetection = ManualActivityDetection(call.ProviderOptionsElement);
+        var manualActivityDetection = ManualActivityDetection(googleOptions);
 
         // Mirrors the Developer API model: sending generationConfig.responseModalities suppresses the final
         // inputTranscription segments, so the setup omits generationConfig.
         var setup = new JsonObject
         {
             ["model"] = modelResource,
-            ["inputAudioTranscription"] = TranscriptionConfig(call.ProviderOptionsElement, false)
+            ["inputAudioTranscription"] = TranscriptionConfig(googleOptions, false)
                 ?? new JsonObject(),
         };
         if (manualActivityDetection)
@@ -1138,57 +1120,29 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
         }
     }
 
-    private static bool? WordTimestampOption(JsonElement providerOptions)
-    {
-        foreach (var name in OptionNamespaces)
-        {
-            if (GoogleJson.TryObject(providerOptions, name, out var options))
-            {
-                return
-                    options.TryGetProperty("wordTimestamp", out var value)
-                    && value.ValueKind is JsonValueKind.True or JsonValueKind.False
-                    ? value.GetBoolean()
-                    : null;
-            }
-        }
+    // Maps to parseOptions. `google` is accepted too, for example through the AI Gateway.
+    private static JsonElement? ParseOptions(JsonElement providerOptions) =>
+        GoogleTranscriptionOptionsJson.Parse(
+            providerOptions,
+            GoogleTranscriptionOptionsJson.VertexGeminiShape,
+            OptionNamespaces
+        );
 
-        return null;
-    }
-
-    // The first namespace with options wins, as in upstream's parseOptions.
-    private static bool ManualActivityDetection(JsonElement providerOptions)
-    {
-        foreach (var name in OptionNamespaces)
-        {
-            if (GoogleJson.TryObject(providerOptions, name, out var options))
-            {
-                return GoogleJson.TryObject(options, "streaming", out var streaming)
-                    && GoogleJson.TryObject(
-                        streaming,
-                        "automaticActivityDetection",
-                        out var detection
-                    )
-                    && detection.TryGetProperty("disabled", out var disabled)
-                    && disabled.ValueKind == JsonValueKind.True;
-            }
-        }
-
-        return false;
-    }
+    private static bool ManualActivityDetection(JsonElement? googleOptions) =>
+        googleOptions is { } options
+        && GoogleJson.TryObject(options, "streaming", out var streaming)
+        && GoogleJson.TryObject(streaming, "automaticActivityDetection", out var detection)
+        && detection.TryGetProperty("disabled", out var disabled)
+        && disabled.ValueKind == JsonValueKind.True;
 
     private static JsonObject? TranscriptionConfig(
-        JsonElement providerOptions,
+        JsonElement? googleOptions,
         bool forceWordTimestamp
     )
     {
         var config = new JsonObject();
-        foreach (var name in OptionNamespaces)
+        if (googleOptions is { } options)
         {
-            if (!GoogleJson.TryObject(providerOptions, name, out var options))
-            {
-                continue;
-            }
-
             foreach (var field in ConfigFields)
             {
                 if (options.TryGetProperty(field, out var value))
@@ -1196,8 +1150,6 @@ public sealed class GoogleVertexGeminiTranscriptionModel : ITranscriptionModel, 
                     GoogleJson.Set(config, field, GoogleJson.Clone(value));
                 }
             }
-
-            break;
         }
 
         if (forceWordTimestamp)

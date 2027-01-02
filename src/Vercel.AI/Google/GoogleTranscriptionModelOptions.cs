@@ -4,7 +4,9 @@
 
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Vercel.AI.Operations;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Google;
 
@@ -35,6 +37,74 @@ public sealed class GoogleTranscriptionStreamingOptions
 /// <summary>Builds the wire JSON the Google and Vertex Gemini transcription options share.</summary>
 internal static class GoogleTranscriptionOptionsJson
 {
+    /// <summary>Maps to <c>googleVertexGeminiTranscriptionModelOptions</c>.</summary>
+    internal static readonly IReadOnlyDictionary<string, OptionValidator> VertexGeminiShape =
+        new Dictionary<string, OptionValidator>
+        {
+            ["languageCodes"] = ProviderOptionShape.ArrayOf(ProviderOptionShape.String()),
+            ["customVocabulary"] = ProviderOptionShape.ArrayOf(ProviderOptionShape.String()),
+            ["wordTimestamp"] = ProviderOptionShape.Boolean(),
+            ["diarization"] = ProviderOptionShape.Boolean(),
+            ["mode"] = ProviderOptionShape.Enum("SMART", "VERBATIM"),
+            ["streaming"] = ProviderOptionShape.ObjectOf(
+                new Dictionary<string, OptionValidator>
+                {
+                    ["automaticActivityDetection"] = ProviderOptionShape.ObjectOf(
+                        new Dictionary<string, OptionValidator>
+                        {
+                            ["disabled"] = ProviderOptionShape.Boolean(),
+                        }
+                    ),
+                }
+            ),
+        };
+
+    /// <summary>Maps to <c>googleTranscriptionModelOptions</c>: the Vertex options and <c>store</c>.</summary>
+    internal static readonly IReadOnlyDictionary<string, OptionValidator> Shape = new Dictionary<
+        string,
+        OptionValidator
+    >(VertexGeminiShape.ToDictionary(pair => pair.Key, pair => pair.Value))
+    {
+        ["store"] = ProviderOptionShape.Boolean(),
+    };
+
+    /// <summary>
+    /// Returns the options of the first of <paramref name="providers"/> that has any, or null. Maps to
+    /// <c>parseProviderOptions</c>, called for each name in turn.
+    /// </summary>
+    /// <exception cref="InvalidArgumentException">A known option has the wrong type or value.</exception>
+    internal static JsonElement? Parse(
+        JsonElement providerOptions,
+        IReadOnlyDictionary<string, OptionValidator> shape,
+        params string[] providers
+    )
+    {
+        if (providerOptions.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        foreach (var provider in providers)
+        {
+            if (
+                !providerOptions.TryGetProperty(provider, out var value)
+                || value.ValueKind == JsonValueKind.Null
+            )
+            {
+                continue;
+            }
+
+            return ProviderOptionShape.Parse(value, shape, false, out var error)
+                ?? throw new InvalidArgumentException(
+                    "providerOptions",
+                    value,
+                    "invalid " + provider + " provider options: " + error
+                );
+        }
+
+        return null;
+    }
+
     internal static JsonObject Build(
         IReadOnlyList<string>? languageCodes,
         IReadOnlyList<string>? customVocabulary,
