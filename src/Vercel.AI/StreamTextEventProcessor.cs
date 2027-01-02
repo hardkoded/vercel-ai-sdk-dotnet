@@ -17,6 +17,9 @@ namespace Vercel.AI;
 // the consumers, and records the steps, the results, and the callbacks from them. The step loop reads the recorded steps.
 internal sealed class StreamTextEventProcessor
 {
+    // Stands in for upstream's `vi.spyOn(notifyModule, 'notify')`: a test sets it to see each completion event this builds.
+    internal static readonly AsyncLocal<Action<GenerateTextEndEvent>?> s_endEventObserver = new();
+
     private readonly StreamTextOptions _options;
     private readonly StreamAbort _abort;
     private readonly CancellationToken _abortToken;
@@ -716,14 +719,11 @@ internal sealed class StreamTextEventProcessor
         {
             try
             {
-                await onEnd(
-                        new GenerateTextEndEvent(result)
-                        {
-                            Output = _options.Output == null ? null : parsedOutput,
-                        },
-                        cancellationToken
-                    )
-                    .ConfigureAwait(false);
+                var endEvent = CreateEndEvent(
+                    result,
+                    _options.Output == null ? null : parsedOutput
+                );
+                await onEnd(endEvent, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception) when (!cancellationToken.IsCancellationRequested)
             {
@@ -738,11 +738,21 @@ internal sealed class StreamTextEventProcessor
             { } telemetryOnEnd
         )
         {
-            await telemetryOnEnd(new GenerateTextEndEvent(result), cancellationToken)
+            await telemetryOnEnd(CreateEndEvent(result, null), cancellationToken)
                 .ConfigureAwait(false);
         }
 
         target.Complete();
+    }
+
+    private static GenerateTextEndEvent CreateEndEvent(
+        GenerateTextResult result,
+        JsonElement? output
+    )
+    {
+        var endEvent = new GenerateTextEndEvent(result) { Output = output };
+        s_endEventObserver.Value?.Invoke(endEvent);
+        return endEvent;
     }
 }
 

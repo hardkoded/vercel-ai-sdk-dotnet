@@ -6,15 +6,138 @@ using System.Text;
 using System.Text.Json;
 using Vercel.AI.GenerateText;
 using Vercel.AI.Provider;
+using Vercel.AI.Tests.Upstream.Telemetry;
 using static Vercel.AI.Tests.Upstream.GenerateText.StreamText.ToolExecutionApprovalStreamSupport;
 
 namespace Vercel.AI.Tests.Upstream.GenerateText.StreamText;
 
 /// <summary>Port of <c>stream-text.test.ts</c> &gt; <c>streamText &gt; options.onEnd</c>.</summary>
+[Collection("TelemetryRegistry")]
 public sealed class OptionsOnEndTests
 {
     private const string Prefix =
         "packages/ai/src/generate-text/stream-text.test.ts::streamText > options.onEnd::";
+
+    private const string SkipUnusedEndEventCommit = "3297dfe33b59a4d9c951d465197ed0e1ec6e608c";
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "should skip completion event construction when neither onEnd nor telemetry onEnd is registered",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = SkipUnusedEndEventCommit
+    )]
+    public async Task Should_skip_completion_event_construction_when_neither_onEnd_nor_telemetry_onEnd_is_registered()
+    {
+        var endEvents = ObserveEndEvents();
+        var onStart = 0;
+
+        var result = StreamHello(
+            new TelemetryOptions
+            {
+                Integrations =
+                [
+                    new TestTelemetry
+                    {
+                        OnStart = (_, _) =>
+                        {
+                            onStart++;
+                            return Task.CompletedTask;
+                        },
+                    },
+                ],
+            }
+        );
+
+        await result.ConsumeStreamAsync();
+
+        Assert.Equal(1, onStart);
+        Assert.Equal("Hello", await result.Text);
+        Assert.Equal(FinishReason.Stop, await result.FinishReason);
+        Assert.Equal(
+            ToolExecutionApprovalStreamSupport.Usage.OutputTokens,
+            (await result.Usage).OutputTokens
+        );
+        Assert.Single(await result.Steps);
+        Assert.Empty(endEvents);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix + "should skip completion event construction when telemetry is disabled",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = SkipUnusedEndEventCommit
+    )]
+    public async Task Should_skip_completion_event_construction_when_telemetry_is_disabled()
+    {
+        var endEvents = ObserveEndEvents();
+        var telemetryOnEnd = new List<IOperationEndEvent>();
+
+        var result = StreamHello(
+            new TelemetryOptions
+            {
+                IsEnabled = false,
+                Integrations = [OnEndIntegration(telemetryOnEnd)],
+            }
+        );
+
+        await result.ConsumeStreamAsync();
+
+        Assert.Empty(telemetryOnEnd);
+        Assert.Equal("Hello", await result.Text);
+        Assert.Empty(endEvents);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "should still construct and deliver completion event to telemetry onEnd when user onEnd is omitted",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = SkipUnusedEndEventCommit
+    )]
+    public async Task Should_still_construct_and_deliver_completion_event_to_telemetry_onEnd_when_user_onEnd_is_omitted()
+    {
+        var telemetryOnEnd = new List<IOperationEndEvent>();
+
+        var result = StreamHello(
+            new TelemetryOptions { Integrations = [OnEndIntegration(telemetryOnEnd)] }
+        );
+
+        await result.ConsumeStreamAsync();
+
+        var endEvent = Assert.IsType<GenerateTextEndEvent>(Assert.Single(telemetryOnEnd));
+        Assert.Equal("Hello", endEvent.Text);
+        Assert.Equal(FinishReason.Stop, endEvent.FinishReason);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Prefix
+            + "should still construct and deliver completion event to global telemetry onEnd when user onEnd is omitted",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = SkipUnusedEndEventCommit
+    )]
+    public async Task Should_still_construct_and_deliver_completion_event_to_global_telemetry_onEnd_when_user_onEnd_is_omitted()
+    {
+        var previous = Vercel.AI.TelemetryRegistry.Integrations;
+        var telemetryOnEnd = new List<IOperationEndEvent>();
+        Vercel.AI.TelemetryRegistry.Integrations = [OnEndIntegration(telemetryOnEnd)];
+
+        try
+        {
+            var result = StreamHello(telemetry: null);
+
+            await result.ConsumeStreamAsync();
+
+            var endEvent = Assert.IsType<GenerateTextEndEvent>(Assert.Single(telemetryOnEnd));
+            Assert.Equal("Hello", endEvent.Text);
+            Assert.Equal(FinishReason.Stop, endEvent.FinishReason);
+        }
+        finally
+        {
+            Vercel.AI.TelemetryRegistry.Integrations = previous;
+        }
+    }
 
     [Fact]
     [UpstreamTest(Prefix + "should send correct information", Coverage = UpstreamCoverage.Covered)]
@@ -299,6 +422,46 @@ public sealed class OptionsOnEndTests
         AssertUsage(result.Usage);
         Assert.Empty(result.Warnings);
     }
+
+    private static List<GenerateTextEndEvent> ObserveEndEvents()
+    {
+        var endEvents = new List<GenerateTextEndEvent>();
+        StreamTextEventProcessor.s_endEventObserver.Value = endEvents.Add;
+        return endEvents;
+    }
+
+    private static TestTelemetry OnEndIntegration(List<IOperationEndEvent> events) =>
+        new()
+        {
+            OnEnd = (e, _) =>
+            {
+                events.Add(e);
+                return Task.CompletedTask;
+            },
+        };
+
+    private static StreamTextResult StreamHello(TelemetryOptions? telemetry) =>
+        Client()
+            .StreamTextAsync(
+                new StreamTextOptions
+                {
+                    Model = new ScriptedModel(_ =>
+                        new LanguageModelStreamPart[]
+                        {
+                            new TextStartStreamPart("1"),
+                            new TextDeltaStreamPart("1", "Hello"),
+                            new TextEndStreamPart("1"),
+                            new FinishStreamPart(
+                                FinishReason.Stop,
+                                ToolExecutionApprovalStreamSupport.Usage,
+                                "stop"
+                            ),
+                        }
+                    ),
+                    Prompt = "test-input",
+                    Telemetry = telemetry,
+                }
+            );
 
     private static async Task<GenerateTextEndEvent> RunAsync(ScriptedModel model, Tool? tool = null)
     {
