@@ -12,9 +12,10 @@ internal sealed class ManualClock
 
     public IDisposable Schedule(TimeSpan delay, Action callback)
     {
-        var entry = (Due: _now + delay, Callback: callback);
+        (TimeSpan Due, Action Callback) entry;
         lock (_pending)
         {
+            entry = (_now + delay, callback);
             _pending.Add(entry);
         }
 
@@ -27,22 +28,34 @@ internal sealed class ManualClock
         });
     }
 
+    /// <summary><c>vi.advanceTimersByTimeAsync</c>: a timer that a callback schedules inside the window runs too.</summary>
     public Task AdvanceAsync(TimeSpan by)
     {
-        List<(TimeSpan Due, Action Callback)> due;
+        TimeSpan target;
         lock (_pending)
         {
-            _now += by;
-            due = _pending.Where(e => e.Due <= _now).ToList();
-            _pending.RemoveAll(e => e.Due <= _now);
+            target = _now + by;
         }
 
-        foreach (var entry in due)
+        while (true)
         {
-            entry.Callback();
-        }
+            (TimeSpan Due, Action Callback) next;
+            lock (_pending)
+            {
+                var due = _pending.Where(e => e.Due <= target).OrderBy(e => e.Due).ToList();
+                if (due.Count == 0)
+                {
+                    _now = target;
+                    return Task.CompletedTask;
+                }
 
-        return Task.CompletedTask;
+                next = due[0];
+                _pending.Remove(next);
+                _now = next.Due;
+            }
+
+            next.Callback();
+        }
     }
 
     private sealed class Handle(Action dispose) : IDisposable

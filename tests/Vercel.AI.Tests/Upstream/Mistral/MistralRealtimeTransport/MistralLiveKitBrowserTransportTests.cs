@@ -9,6 +9,7 @@ using System.Text.Json;
 using Vercel.AI.Mistral;
 using Vercel.AI.Provider;
 using Vercel.AI.Tests.MoreProviders;
+using Vercel.AI.Tests.Upstream.RealtimeFixtures;
 
 namespace Vercel.AI.Tests.Upstream.Mistral.MistralRealtimeTransport;
 
@@ -68,9 +69,11 @@ public sealed class MistralLiveKitBrowserTransportTests : IAsyncLifetime
         Callbacks Callbacks
     ) Create(
         Func<RealtimeModelV4ServerEvent, Task>? onEvent = null,
-        Action<bool, global::Vercel.AI.Mistral.MistralRealtimeTransport>? onCapturing = null
+        Action<bool, global::Vercel.AI.Mistral.MistralRealtimeTransport>? onCapturing = null,
+        bool trackTasks = true
     )
     {
+        FakeRealtime.TrackChannels();
         var callbacks = new Callbacks();
         global::Vercel.AI.Mistral.MistralRealtimeTransport? transport = null;
         var options = new RealtimeModelV4TransportOptions(
@@ -92,11 +95,10 @@ public sealed class MistralLiveKitBrowserTransportTests : IAsyncLifetime
             },
             value => callbacks.Playing.Enqueue(value)
         );
-        transport = new global::Vercel.AI.Mistral.MistralRealtimeTransport(
-            options,
-            _livekit,
-            _http
-        );
+        transport = new global::Vercel.AI.Mistral.MistralRealtimeTransport(options, _livekit, _http)
+        {
+            OnTaskStarted = trackTasks ? FakeRealtime.Track : null,
+        };
         _transports.Add(transport);
         return (transport, callbacks);
     }
@@ -148,7 +150,7 @@ public sealed class MistralLiveKitBrowserTransportTests : IAsyncLifetime
         });
     }
 
-    private static Task Flush() => Task.Delay(100);
+    private static Task Flush() => FakeRealtime.FlushEvents();
 
     private static string[] Types(Callbacks callbacks) => [.. callbacks.Events.Select(e => e.Type)];
 
@@ -240,7 +242,8 @@ public sealed class MistralLiveKitBrowserTransportTests : IAsyncLifetime
     )]
     public async Task Publishes_microphone_audio_and_releases_owned_media_on_close()
     {
-        var (transport, callbacks) = Create();
+        // No task observer, as in production: the cleanup must not depend on one.
+        var (transport, callbacks) = Create(trackTasks: false);
         await Connect(transport, true);
         var room = _livekit.Rooms[0];
         Assert.Same(_microphone.Track, Assert.Single(room.Local.Published));
@@ -309,7 +312,7 @@ public sealed class MistralLiveKitBrowserTransportTests : IAsyncLifetime
     )]
     public async Task Deletes_a_session_returned_after_cancellation_of_its_POST()
     {
-        var response = new TaskCompletionSource<HttpResponseMessage>();
+        var response = FakeRealtime.Deferred<HttpResponseMessage>();
         _handler.RespondAsync = call =>
             call.Method == HttpMethod.Delete
                 ? Task.FromResult(new HttpResponseMessage(HttpStatusCode.NoContent))
@@ -710,7 +713,7 @@ public sealed class MistralLiveKitBrowserTransportTests : IAsyncLifetime
     )]
     public async Task Drains_accepted_events_before_finish_resolves()
     {
-        var delivery = new TaskCompletionSource();
+        var delivery = FakeRealtime.Deferred<bool>();
         var (transport, callbacks) = Create(onEvent: async ev =>
         {
             if (ev.Type == "session-updated")
@@ -724,7 +727,7 @@ public sealed class MistralLiveKitBrowserTransportTests : IAsyncLifetime
         await Flush();
         Assert.False(finishing.IsCompleted);
         Receive(new { type = "ignored-after-finish" });
-        delivery.SetResult();
+        delivery.SetResult(true);
         await finishing;
         Assert.Equal(["session-created", "session-updated"], Types(callbacks));
     }

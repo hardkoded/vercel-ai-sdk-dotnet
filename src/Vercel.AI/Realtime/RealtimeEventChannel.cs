@@ -58,6 +58,15 @@ internal interface IRealtimeEventChannelObserver
 }
 
 /// <summary>
+/// A model that is told about each task a session or a transport starts and does not await. A .NET-only concern: the tests use it
+/// to wait for that work.
+/// </summary>
+internal interface IRealtimeTaskObserver
+{
+    void OnTaskStarted(Task task);
+}
+
+/// <summary>
 /// One codec queue per connection; retired connections cannot deliver late work. Maps to <c>RealtimeEventChannel</c>.
 /// </summary>
 public sealed class RealtimeEventChannel

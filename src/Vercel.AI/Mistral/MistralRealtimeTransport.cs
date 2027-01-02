@@ -70,6 +70,9 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
         _httpClient = httpClient ?? s_defaultHttpClient;
     }
 
+    /// <summary>Receives each task that is not awaited. .NET-only seam for testing.</summary>
+    internal Action<Task>? OnTaskStarted { get; init; }
+
     /// <inheritdoc />
     public async Task ConnectAsync(RealtimeModelV4TransportConnectOptions options)
     {
@@ -270,6 +273,7 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
                 }
             });
             _captureOperations = Swallow(operation);
+            OnTaskStarted?.Invoke(_captureOperations);
         }
 
         await operation.ConfigureAwait(false);
@@ -283,6 +287,7 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
         {
             var operation = Chain(_captureOperations, ReleaseMicrophone);
             _captureOperations = Swallow(operation);
+            OnTaskStarted?.Invoke(_captureOperations);
             return operation;
         }
     }
@@ -416,7 +421,9 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
             }
         }
 
-        _ = RunCleanup(disconnected, completion, syncError);
+        // A variable first: ?.Invoke does not evaluate its argument when no observer is set.
+        var cleanup = RunCleanup(disconnected, completion, syncError);
+        OnTaskStarted?.Invoke(cleanup);
         return completion.Task;
     }
 
@@ -941,6 +948,7 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
             {
                 var delivery = Deliver(_deliveries, buffered);
                 _deliveries = Swallow(delivery);
+                OnTaskStarted?.Invoke(_deliveries);
                 deliveries.Add(delivery);
             }
 
@@ -1158,6 +1166,7 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
                 ++_pendingCount;
                 _pendingBytes += payload.Length;
                 _incoming = ProcessIncoming(_incoming, payload);
+                OnTaskStarted?.Invoke(_incoming);
             }
         }
 
@@ -1263,6 +1272,7 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
 
             var delivery = Deliver(_deliveries, serverEvent);
             _deliveries = Swallow(delivery);
+            OnTaskStarted?.Invoke(_deliveries);
             return delivery;
         }
     }
@@ -1298,7 +1308,7 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
         }
 
         _agentCheckQueued = true;
-        _ = Task.Run(() =>
+        var check = Task.Run(() =>
         {
             _agentCheckQueued = false;
             if (_closed || _reconnecting)
@@ -1315,6 +1325,7 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
                 Fail(new InvalidOperationException("Mistral voice agent disconnected."));
             }
         });
+        OnTaskStarted?.Invoke(check);
     }
 
     private void AssertOpen()

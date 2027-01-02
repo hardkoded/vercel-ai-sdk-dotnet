@@ -340,7 +340,8 @@ public sealed class AbstractRealtimeSessionTests
             ICapableRealtimeModel,
             IWebSocketConfigRealtimeModel,
             IClientSecretRealtimeModel,
-            IRealtimeEventChannelObserver
+            IRealtimeEventChannelObserver,
+            IRealtimeTaskObserver
     {
         private int _doCreateClientSecretCalls;
         private int _getWebSocketConfigCalls;
@@ -354,6 +355,8 @@ public sealed class AbstractRealtimeSessionTests
         void IRealtimeEventChannelObserver.OnChannelCreated(
             Vercel.AI.RealtimeEventChannel channel
         ) => FakeRealtime.Track(channel);
+
+        void IRealtimeTaskObserver.OnTaskStarted(Task task) => FakeRealtime.Track(task);
 
         public int DoCreateClientSecretCalls => _doCreateClientSecretCalls;
 

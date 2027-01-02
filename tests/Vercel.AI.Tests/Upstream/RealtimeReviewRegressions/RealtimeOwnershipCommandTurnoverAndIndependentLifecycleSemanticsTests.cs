@@ -60,7 +60,8 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
     )
     {
         var errors = new ErrorLog();
-        var session = Create(errors: errors);
+        var clock = new ManualClock();
+        var session = Create(errors: errors, clock: clock);
         await StartWebSocket(session);
         await Emit(
             new
@@ -123,13 +124,11 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
         Assert.Equal(0, Volatile.Read(ref settled));
         Assert.Same(closed, session.Close());
         Assert.Equal(RealtimeStatus.Error, session.Snapshot.Status);
-        // Upstream advances fake timers by 999 ms. Real time cannot hit that boundary, and a stalled CI runner
-        // overshoots an 800 ms wait past the 1 s drain timer, so wait well inside it, then past it for "timeout".
-        await Task.Delay(300);
+        await clock.AdvanceAsync(TimeSpan.FromMilliseconds(999));
         Assert.Equal(0, Volatile.Read(ref settled));
         if (completion == "timeout")
         {
-            await Task.Delay(800);
+            await clock.AdvanceAsync(TimeSpan.FromMilliseconds(1));
         }
 
         text.SetResult(Closed(7.125));
@@ -464,6 +463,7 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
             };
         }
 
+        var clock = new ManualClock();
         var session = Create(
             model,
             errors: errors,
@@ -472,8 +472,9 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
                 Interlocked.Increment(ref toolCalls);
                 return Task.FromResult<JsonElement?>(null);
             },
-            startupTimeoutMs: 200,
-            closeTimeoutMs: 200
+            startupTimeoutMs: 50,
+            closeTimeoutMs: 50,
+            clock: clock
         );
         await session.Connect(new RealtimeConnectOptions { Capture = false });
         Socket.Open();
@@ -519,7 +520,7 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
         Assert.Contains("not accepting", thrown.Message);
         var settled = 0;
         _ = joined!.ContinueWith(_ => Interlocked.Increment(ref settled));
-        await Task.Delay(400);
+        await clock.AdvanceAsync(TimeSpan.FromMilliseconds(100));
         Assert.Equal(0, Volatile.Read(ref settled));
         text.SetResult(Closed(7.125));
         await Flush();
@@ -546,7 +547,13 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
     )
     {
         var errors = new ErrorLog();
-        var session = Create(errors: errors, startupTimeoutMs: 800, closeTimeoutMs: 800);
+        var clock = new ManualClock();
+        var session = Create(
+            errors: errors,
+            startupTimeoutMs: 50,
+            closeTimeoutMs: 50,
+            clock: clock
+        );
         await session.Connect(new RealtimeConnectOptions { Capture = false });
         Socket.Open();
         if (deadline == "close")
@@ -563,7 +570,7 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
             _ = session.Close();
         }
 
-        await Task.Delay(300);
+        await clock.AdvanceAsync(TimeSpan.FromMilliseconds(49));
         var text = FakeRealtime.Deferred<string>();
         Socket.Receive(new DelayedLiveBlob(text.Task));
         Socket.Emit(
@@ -576,7 +583,7 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
             }
         );
         Socket.CloseFromServer(1006, wasClean: false);
-        await Task.Delay(800);
+        await clock.AdvanceAsync(TimeSpan.FromMilliseconds(100));
         Assert.Equal(RealtimeStatus.Closing, session.Snapshot.Status);
         text.SetResult(
             """{"type":"session-started","sessionId":"s","delegationMode":"client","raw":{}}"""
@@ -654,7 +661,8 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
     public async Task Does_not_rearm_a_close_deadline_when_a_closing_subscriber_receives_the_remote_close()
     {
         var errors = new ErrorLog();
-        var session = Create(errors: errors, closeTimeoutMs: 200);
+        var clock = new ManualClock();
+        var session = Create(errors: errors, closeTimeoutMs: 50, clock: clock);
         await StartWebSocket(session);
         var text = FakeRealtime.Deferred<string>();
         Socket.Receive(new DelayedLiveBlob(text.Task));
@@ -671,7 +679,7 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
         var closing = session.Close();
         var settled = 0;
         _ = closing.ContinueWith(_ => Interlocked.Increment(ref settled));
-        await Task.Delay(500);
+        await clock.AdvanceAsync(TimeSpan.FromMilliseconds(100));
         Assert.Equal(RealtimeStatus.Closing, session.Snapshot.Status);
         Assert.Equal(0, Volatile.Read(ref settled));
         Assert.DoesNotContain(Types(Socket), type => type == "session-close");
@@ -688,7 +696,8 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
     )]
     public async Task Keeps_a_replacement_session_alive_when_the_closing_subscriber_reconnects()
     {
-        var session = Create(startupTimeoutMs: 300, closeTimeoutMs: 300);
+        var clock = new ManualClock();
+        var session = Create(clock: clock);
         await StartWebSocket(session);
         var old = Socket;
         Task? connecting = null;
@@ -716,7 +725,8 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
                 raw = new { },
             }
         );
-        await Task.Delay(800);
+        await clock.AdvanceAsync(TimeSpan.FromMilliseconds(31_000));
+        await Flush();
         Assert.Equal(RealtimeStatus.Connected, session.Snapshot.Status);
         Assert.Equal(0, replacement.CloseCount);
         await session.SendEvent(
@@ -1038,12 +1048,12 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
             return Identity(clientEvent);
         };
         var errors = new ErrorLog();
+        var clock = new ManualClock();
         var session = Create(
             model,
             new RealtimeSessionApi { Websocket = "wss://relay.test" },
             errors,
-            startupTimeoutMs: 1_000,
-            closeTimeoutMs: 1_000
+            clock: clock
         );
         await StartWebSocket(session);
         var oldSocket = Socket;
@@ -1092,7 +1102,8 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
                 EventId = "first",
             }
         );
-        await Task.Delay(1_500);
+        await clock.AdvanceAsync(TimeSpan.FromMilliseconds(16_000));
+        await Flush();
         Assert.Equal(RealtimeStatus.Connected, session.Snapshot.Status);
         Assert.Equal(0, replacement.CloseCount);
         oldInbound.SetResult(Closed(99));
@@ -1503,7 +1514,8 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
         RealtimeModelV4SessionConfig? sessionConfig = null,
         Func<RealtimeToolCallArgs, Task<JsonElement?>>? onToolCall = null,
         int? startupTimeoutMs = null,
-        int? closeTimeoutMs = null
+        int? closeTimeoutMs = null,
+        ManualClock? clock = null
     )
     {
         var session = new Session(
@@ -1519,6 +1531,7 @@ public sealed class RealtimeOwnershipCommandTurnoverAndIndependentLifecycleSeman
                 OnToolCall = onToolCall,
                 HttpClient = _browser.CreateHttpClient(),
                 AudioEnvironment = _browser.Environment,
+                ScheduleTimeout = clock == null ? null : clock.Schedule,
                 CreateWebSocket = _browser.CreateWebSocket,
             }
         );

@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System.Collections.Concurrent;
-using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
@@ -15,12 +14,15 @@ public sealed class FakeRealtimeModel
     : IClientRealtimeModel,
         ICapableRealtimeModel,
         IWebSocketConfigRealtimeModel,
-        IRealtimeEventChannelObserver
+        IRealtimeEventChannelObserver,
+        IRealtimeTaskObserver
 {
     public FakeRealtimeModel() => FakeRealtime.TrackChannels();
 
     void IRealtimeEventChannelObserver.OnChannelCreated(Vercel.AI.RealtimeEventChannel channel) =>
         FakeRealtime.Track(channel);
+
+    void IRealtimeTaskObserver.OnTaskStarted(Task task) => FakeRealtime.Track(task);
 
     /// <summary>The capabilities of <c>liveModel</c>: a continuous conversation over a WebSocket.</summary>
     public RealtimeModelV4Capabilities? Capabilities { get; set; } =
@@ -331,29 +333,34 @@ public static class FakeRealtime
     public static void Track(Vercel.AI.RealtimeEventChannel channel) =>
         CurrentScope.Value?.Channels.Enqueue(channel);
 
+    public static void Track(Task task) => CurrentScope.Value?.Tasks.Enqueue(task);
+
     /// <summary>
-    /// Port of <c>flushEvents</c>. Upstream drains the microtask queue. Here the channel queues run on the thread pool, so this
-    /// also waits until they are empty. The delay covers the work that is not in a queue.
+    /// Port of <c>flushEvents</c>. Upstream drains the microtask queue. Here the channel queues and the tasks that are not
+    /// awaited run on the thread pool, so this also waits until both are done. The delays cover the work that is not
+    /// tracked.
     /// </summary>
     public static async Task FlushEvents()
     {
         var scope = CurrentScope.Value;
-        var queued = scope?.QueuedWork ?? 0;
-        var stalled = Stopwatch.StartNew();
+        var progress = scope?.Progress ?? default;
         await Task.Delay(100);
-        if (scope is null || scope.QueuedWork == 0)
+        if (scope is null || !scope.Busy)
         {
             return;
         }
 
-        while (scope.QueuedWork is var now && now > 0)
+        // Idle turns, not elapsed time: on a loaded runner the turns are slow too, so the wait grows with the load.
+        var idle = 0;
+        while (scope.Busy)
         {
-            if (now != queued)
+            var now = scope.Progress;
+            if (now != progress)
             {
-                queued = now;
-                stalled.Restart();
+                progress = now;
+                idle = 0;
             }
-            else if (stalled.Elapsed >= scope.StallLimit)
+            else if (++idle >= scope.IdleLimit)
             {
                 return;
             }
@@ -381,13 +388,19 @@ public static class FakeRealtime
 
         public ConcurrentQueue<Task> Deferred { get; } = new();
 
-        public int QueuedWork => Channels.Sum(c => c.QueuedWork);
+        public ConcurrentQueue<Task> Tasks { get; } = new();
 
-        // An unresolved deferred means that the test holds a queue open on purpose. Then do not wait long: upstream's
-        // flushEvents does not advance time, and the session has timers (the drain timeout is 1 s).
-        public TimeSpan StallLimit =>
-            Deferred.All(t => t.IsCompleted)
-                ? TimeSpan.FromSeconds(5)
-                : TimeSpan.FromMilliseconds(200);
+        private int QueuedWork => Channels.Sum(c => c.QueuedWork);
+
+        private int RunningTasks => Tasks.Count(t => !t.IsCompleted);
+
+        public bool Busy => QueuedWork > 0 || RunningTasks > 0;
+
+        public (int Queued, int Running, int Started) Progress =>
+            (QueuedWork, RunningTasks, Tasks.Count);
+
+        // An unresolved deferred means that the test holds work open on purpose. Then do not wait long: upstream's
+        // flushEvents does not advance time, and the session has timers on the real clock.
+        public int IdleLimit => Deferred.All(t => t.IsCompleted) ? 500 : 20;
     }
 }

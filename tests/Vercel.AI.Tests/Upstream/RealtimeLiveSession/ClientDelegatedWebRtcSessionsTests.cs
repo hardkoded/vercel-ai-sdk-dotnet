@@ -72,7 +72,8 @@ public sealed class ClientDelegatedWebRtcSessionsTests : IDisposable
         int? rtcDisconnectTimeoutMs = null,
         int? maxEvents = null,
         Action<RealtimeModelV4ServerEvent>? onEvent = null,
-        Errors? errors = null
+        Errors? errors = null,
+        ManualClock? clock = null
     )
     {
         var session = new Session(
@@ -88,6 +89,7 @@ public sealed class ClientDelegatedWebRtcSessionsTests : IDisposable
                 MaxEvents = maxEvents,
                 OnEvent = onEvent,
                 OnError = errors == null ? null : errors.Report,
+                ScheduleTimeout = clock == null ? null : clock.Schedule,
                 WebRTCEnvironment = _browser.Environment,
             }
         );
@@ -285,16 +287,13 @@ public sealed class ClientDelegatedWebRtcSessionsTests : IDisposable
 
         _browser.AutoStart = false;
         var errors = new Errors();
-        // Upstream advances fake timers. A real timer must outlast the setup that precedes the stage under test.
-        var session = Create(startupTimeoutMs: 500, errors: errors);
+        var clock = new ManualClock();
+        var session = Create(startupTimeoutMs: 50, errors: errors, clock: clock);
         var connecting = session.Connect();
+        await Flush();
+        await clock.AdvanceAsync(TimeSpan.FromMilliseconds(51));
         await connecting;
-        // The session-started stage resolves Connect at the open event; the timeout fires later, and the failure
-        // finalizes the session once the transport has drained.
-        await Until(() =>
-            session.Snapshot.Status == RealtimeStatus.Error
-            && session.Snapshot.Session?.Finalization == RealtimeFinalization.Unconfirmed
-        );
+        await Flush();
         Assert.Equal(RealtimeStatus.Error, session.Snapshot.Status);
         Assert.Equal(RealtimeFinalization.Unconfirmed, session.Snapshot.Session?.Finalization);
         Assert.Equal(1, _browser.Track.StopCount);
@@ -495,13 +494,18 @@ public sealed class ClientDelegatedWebRtcSessionsTests : IDisposable
     )]
     public async Task Preserves_last_usage_with_unconfirmed_finalization(string reason)
     {
-        var session = Create(closeTimeoutMs: 50);
+        var clock = new ManualClock();
+        var session = Create(closeTimeoutMs: 50, clock: clock);
         await session.Connect();
         await Emit(Usage(4));
         var closed = session.Close();
         if (reason == "loss")
         {
             Channel.Close();
+        }
+        else
+        {
+            await clock.AdvanceAsync(TimeSpan.FromMilliseconds(51));
         }
 
         await closed;
@@ -643,21 +647,22 @@ public sealed class ClientDelegatedWebRtcSessionsTests : IDisposable
     public async Task Keeps_a_transiently_disconnected_peer_alive_cancels_grace_on_recovery_and_expires_once()
     {
         var errors = new Errors();
-        var session = Create(errors: errors, rtcDisconnectTimeoutMs: 500);
+        var clock = new ManualClock();
+        var session = Create(errors: errors, rtcDisconnectTimeoutMs: 500, clock: clock);
         await session.Connect();
         var pc = _browser.Instances[0];
         pc.ConnectionState = RealtimePeerConnectionState.Disconnected;
         pc.OnConnectionStateChange?.Invoke();
-        await Task.Delay(300);
+        await clock.AdvanceAsync(TimeSpan.FromMilliseconds(499));
         Assert.Equal(RealtimeStatus.Connected, session.Snapshot.Status);
         Assert.Equal(0, _browser.Track.StopCount);
         pc.ConnectionState = RealtimePeerConnectionState.Connected;
         pc.OnConnectionStateChange?.Invoke();
-        await Task.Delay(800);
+        await clock.AdvanceAsync(TimeSpan.FromMilliseconds(10_000));
         Assert.Equal(0, errors.Count);
         pc.ConnectionState = RealtimePeerConnectionState.Disconnected;
         pc.OnConnectionStateChange?.Invoke();
-        await Until(() => errors.Count > 0);
+        await clock.AdvanceAsync(TimeSpan.FromMilliseconds(501));
         await Flush();
         Assert.Equal(["Realtime peer disconnected beyond recovery grace period"], errors.Messages);
         Assert.Equal(RealtimeStatus.Error, session.Snapshot.Status);
@@ -751,7 +756,8 @@ public sealed class ClientDelegatedWebRtcSessionsTests : IDisposable
     )
     {
         var errors = new Errors { Throws = true };
-        var session = Create(errors: errors);
+        var clock = new ManualClock();
+        var session = Create(errors: errors, clock: clock);
         await session.Connect();
         var terminal = FakeRealtime.Deferred<string>();
         if (drain == "blocked")
@@ -766,7 +772,10 @@ public sealed class ClientDelegatedWebRtcSessionsTests : IDisposable
         if (drain == "blocked")
         {
             Assert.Equal(0, errors.Count);
-            await Until(() => errors.Count > 0);
+            await clock.AdvanceAsync(TimeSpan.FromMilliseconds(999));
+            Assert.Equal(0, errors.Count);
+            await clock.AdvanceAsync(TimeSpan.FromMilliseconds(1));
+            await Flush();
         }
 
         Assert.Equal(["Realtime data channel closed"], errors.Messages);
@@ -774,7 +783,8 @@ public sealed class ClientDelegatedWebRtcSessionsTests : IDisposable
         Assert.Equal(RealtimeFinalization.Unconfirmed, session.Snapshot.Session?.Finalization);
         Assert.Equal(1, _browser.Instances[0].CloseCount);
         terminal.SetResult(Closed(99));
-        await Task.Delay(1_200);
+        await clock.AdvanceAsync(TimeSpan.FromMilliseconds(20_000));
+        await Flush();
         Assert.Equal(RealtimeFinalization.Unconfirmed, session.Snapshot.Session?.Finalization);
         Assert.Equal(1, errors.Count);
     }
@@ -1003,7 +1013,8 @@ public sealed class ClientDelegatedWebRtcSessionsTests : IDisposable
             return FakeRealtimeModel.SerializeLive(clientEvent);
         };
         var errors = new Errors();
-        var session = Create(model, errors: errors);
+        var clock = new ManualClock();
+        var session = Create(model, errors: errors, clock: clock);
         await session.Connect();
         var pc = _browser.Instances[0];
         var onPlaying = _browser.Audio.OnPlaying;
@@ -1033,7 +1044,8 @@ public sealed class ClientDelegatedWebRtcSessionsTests : IDisposable
         inbound.SetResult(Closed(99));
         onPlaying?.Invoke();
         onTrack?.Invoke(RemoteTrack());
-        await Task.Delay(1_200);
+        await clock.AdvanceAsync(TimeSpan.FromMilliseconds(20_000));
+        await Flush();
         Assert.Equal(RealtimeStatus.Connected, session.Snapshot.Status);
         Assert.False(session.Snapshot.IsPlaying);
         Assert.Equal(RealtimeFinalization.Pending, session.Snapshot.Session?.Finalization);

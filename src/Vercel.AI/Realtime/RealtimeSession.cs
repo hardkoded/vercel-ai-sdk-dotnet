@@ -159,8 +159,8 @@ public sealed class RealtimeSessionOptions
     public RealtimeWebRTCEnvironment? WebRTCEnvironment { get; init; }
 
     /// <summary>
-    /// Schedules the startup, close and drain timers and returns a handle that cancels one. Stands in for the global
-    /// <c>setTimeout</c>, so a test can use a fake clock. .NET-only seam for testing.
+    /// Schedules the timers of the session and its transports and returns a handle that cancels one. Stands in for the
+    /// global <c>setTimeout</c>, so a test can use a fake clock. .NET-only seam for testing.
     /// </summary>
     internal Func<TimeSpan, Action, IDisposable>? ScheduleTimeout { get; init; }
 }
@@ -542,6 +542,8 @@ public abstract class AbstractRealtimeSession : IDisposable
                         OnFatalError = OnFatalError,
                         OnClosing = OnClosing,
                         DisconnectTimeoutMs = _options.RtcDisconnectTimeoutMs,
+                        ScheduleTimeout = _options.ScheduleTimeout,
+                        OnTaskStarted = Observe,
                     }
                 );
                 _rtc = rtc;
@@ -591,6 +593,7 @@ public abstract class AbstractRealtimeSession : IDisposable
                         AudioFactory = _options.AudioFactory,
                         TransportFactory = _options.TransportFactory,
                         CreateWebSocket = _options.CreateWebSocket,
+                        ScheduleTimeout = _options.ScheduleTimeout,
                     }
                 );
                 // Publishing the PCM and opening it are one step with retirement: Disconnect swaps _pcm and retires
@@ -715,6 +718,7 @@ public abstract class AbstractRealtimeSession : IDisposable
                     OnFatalError = OnFatalError,
                     OnClosing = OnClosing,
                     CreateWebSocket = _options.CreateWebSocket,
+                    ScheduleTimeout = _options.ScheduleTimeout,
                 };
                 _transport = (_options.TransportFactory ?? (o => new BrowserRealtimeTransport(o)))(
                     transportOptions
@@ -891,24 +895,26 @@ public abstract class AbstractRealtimeSession : IDisposable
                     );
                 }
             });
-            _ = providerTransport
-                .CloseAsync()
-                .ContinueWith(
-                    t =>
-                    {
-                        if (t.IsFaulted)
+            Observe(
+                providerTransport
+                    .CloseAsync()
+                    .ContinueWith(
+                        t =>
                         {
-                            CloseFailed(attempt, t.Exception!.GetBaseException());
-                        }
-                        else
-                        {
-                            FinishAttempt(attempt);
-                        }
-                    },
-                    CancellationToken.None,
-                    TaskContinuationOptions.ExecuteSynchronously,
-                    TaskScheduler.Default
-                );
+                            if (t.IsFaulted)
+                            {
+                                CloseFailed(attempt, t.Exception!.GetBaseException());
+                            }
+                            else
+                            {
+                                FinishAttempt(attempt);
+                            }
+                        },
+                        CancellationToken.None,
+                        TaskContinuationOptions.ExecuteSynchronously,
+                        TaskScheduler.Default
+                    )
+            );
             return promise;
         }
 
@@ -948,11 +954,13 @@ public abstract class AbstractRealtimeSession : IDisposable
             );
             if (sent != null)
             {
-                _ = sent.ContinueWith(
-                    t => CloseFailed(attempt, t.Exception!.GetBaseException()),
-                    CancellationToken.None,
-                    TaskContinuationOptions.OnlyOnFaulted,
-                    TaskScheduler.Default
+                Observe(
+                    sent.ContinueWith(
+                        t => CloseFailed(attempt, t.Exception!.GetBaseException()),
+                        CancellationToken.None,
+                        TaskContinuationOptions.OnlyOnFaulted,
+                        TaskScheduler.Default
+                    )
                 );
             }
         }
@@ -1050,17 +1058,19 @@ public abstract class AbstractRealtimeSession : IDisposable
         var sent = SendEvent(
             new RealtimeModelV4ClientEvent("input-audio-append") { Audio = audio }
         );
-        _ = sent.ContinueWith(
-            t =>
-            {
-                if (attempt?.Active == true && _attempt == attempt)
+        Observe(
+            sent.ContinueWith(
+                t =>
                 {
-                    ReportError(t.Exception!.GetBaseException(), attempt);
-                }
-            },
-            CancellationToken.None,
-            TaskContinuationOptions.OnlyOnFaulted,
-            TaskScheduler.Default
+                    if (attempt?.Active == true && _attempt == attempt)
+                    {
+                        ReportError(t.Exception!.GetBaseException(), attempt);
+                    }
+                },
+                CancellationToken.None,
+                TaskContinuationOptions.OnlyOnFaulted,
+                TaskScheduler.Default
+            )
         );
     }
 
@@ -1166,19 +1176,21 @@ public abstract class AbstractRealtimeSession : IDisposable
         }
 
         var attempt = _attempt;
-        _ = ResumeAudioCapture()
-            .ContinueWith(
-                t =>
-                {
-                    if (attempt?.Active == true)
+        Observe(
+            ResumeAudioCapture()
+                .ContinueWith(
+                    t =>
                     {
-                        ReportError(t.Exception!.GetBaseException(), attempt);
-                    }
-                },
-                CancellationToken.None,
-                TaskContinuationOptions.OnlyOnFaulted,
-                TaskScheduler.Default
-            );
+                        if (attempt?.Active == true)
+                        {
+                            ReportError(t.Exception!.GetBaseException(), attempt);
+                        }
+                    },
+                    CancellationToken.None,
+                    TaskContinuationOptions.OnlyOnFaulted,
+                    TaskScheduler.Default
+                )
+        );
     }
 
     /// <summary>Resumes capturing. Maps to <c>resumeAudioCapture</c>.</summary>
@@ -1313,37 +1325,41 @@ public abstract class AbstractRealtimeSession : IDisposable
         var attempt = _attempt;
         if (rtc != null)
         {
-            _ = rtc.StopCaptureAsync()
-                .ContinueWith(
-                    t =>
-                    {
-                        if (attempt?.Active == true && _attempt == attempt)
+            Observe(
+                rtc.StopCaptureAsync()
+                    .ContinueWith(
+                        t =>
                         {
-                            ReportError(t.Exception!.GetBaseException(), attempt);
-                        }
-                    },
-                    CancellationToken.None,
-                    TaskContinuationOptions.OnlyOnFaulted,
-                    TaskScheduler.Default
-                );
+                            if (attempt?.Active == true && _attempt == attempt)
+                            {
+                                ReportError(t.Exception!.GetBaseException(), attempt);
+                            }
+                        },
+                        CancellationToken.None,
+                        TaskContinuationOptions.OnlyOnFaulted,
+                        TaskScheduler.Default
+                    )
+            );
         }
 
         if (providerTransport != null)
         {
-            _ = providerTransport
-                .StopCaptureAsync()
-                .ContinueWith(
-                    t =>
-                    {
-                        if (attempt?.Active == true && _attempt == attempt)
+            Observe(
+                providerTransport
+                    .StopCaptureAsync()
+                    .ContinueWith(
+                        t =>
                         {
-                            ReportError(t.Exception!.GetBaseException(), attempt);
-                        }
-                    },
-                    CancellationToken.None,
-                    TaskContinuationOptions.OnlyOnFaulted,
-                    TaskScheduler.Default
-                );
+                            if (attempt?.Active == true && _attempt == attempt)
+                            {
+                                ReportError(t.Exception!.GetBaseException(), attempt);
+                            }
+                        },
+                        CancellationToken.None,
+                        TaskContinuationOptions.OnlyOnFaulted,
+                        TaskScheduler.Default
+                    )
+            );
         }
 
         _pcm?.StopCapture();
@@ -1436,6 +1452,10 @@ public abstract class AbstractRealtimeSession : IDisposable
 
     private static UnsupportedFunctionalityException UnsupportedTransport(string functionality) =>
         new(functionality, $"'{functionality}' functionality not supported.");
+
+    // .NET-only: lets the tests wait for the work that is not awaited.
+    private void Observe(Task task) =>
+        (_options.Model as IRealtimeTaskObserver)?.OnTaskStarted(task);
 
     private static void Forget(Task task) =>
         _ = task.ContinueWith(
@@ -1607,7 +1627,7 @@ public abstract class AbstractRealtimeSession : IDisposable
         }
         else
         {
-            _ = DrainAttempt(attempt, drain);
+            Observe(DrainAttempt(attempt, drain));
         }
 
         if (report)
@@ -1664,7 +1684,7 @@ public abstract class AbstractRealtimeSession : IDisposable
 
         attempt.ClearTimer("close");
         var drain = FinishTransport();
-        _ = DrainAttempt(attempt, drain);
+        Observe(DrainAttempt(attempt, drain));
         if (!attempt.ReportedTransportErrors.Add(error))
         {
             return;
@@ -1683,17 +1703,19 @@ public abstract class AbstractRealtimeSession : IDisposable
         {
             var attempt = _attempt;
             var sent = provider.SendEventAsync(clientEvent, guard);
-            _ = sent.ContinueWith(
-                t =>
-                {
-                    if (attempt?.Active == true && _attempt == attempt)
+            Observe(
+                sent.ContinueWith(
+                    t =>
                     {
-                        ReportError(t.Exception!.GetBaseException(), attempt);
-                    }
-                },
-                CancellationToken.None,
-                TaskContinuationOptions.OnlyOnFaulted,
-                TaskScheduler.Default
+                        if (attempt?.Active == true && _attempt == attempt)
+                        {
+                            ReportError(t.Exception!.GetBaseException(), attempt);
+                        }
+                    },
+                    CancellationToken.None,
+                    TaskContinuationOptions.OnlyOnFaulted,
+                    TaskScheduler.Default
+                )
             );
             return sent;
         }
@@ -1754,11 +1776,13 @@ public abstract class AbstractRealtimeSession : IDisposable
                 () => _attempt == attempt && attempt.Active && !attempt.Closing,
                 true
             );
-            _ = sent.ContinueWith(
-                t => Failed(t.Exception!.GetBaseException()),
-                CancellationToken.None,
-                TaskContinuationOptions.OnlyOnFaulted,
-                TaskScheduler.Default
+            Observe(
+                sent.ContinueWith(
+                    t => Failed(t.Exception!.GetBaseException()),
+                    CancellationToken.None,
+                    TaskContinuationOptions.OnlyOnFaulted,
+                    TaskScheduler.Default
+                )
             );
         }
         catch (Exception error)
@@ -2126,7 +2150,9 @@ public abstract class AbstractRealtimeSession : IDisposable
                     _toolCallsInResponse.Add(effect.CallId);
                 }
 
-                _ = ExecuteTool(effect.CallId, effect.Name ?? string.Empty, effect.Args, attempt);
+                Observe(
+                    ExecuteTool(effect.CallId, effect.Name ?? string.Empty, effect.Args, attempt)
+                );
                 break;
             case "error":
                 if (effect.Error != null)
@@ -2188,12 +2214,14 @@ public abstract class AbstractRealtimeSession : IDisposable
             var pending = OnEventAsync?.Invoke(serverEvent);
             if (pending != null)
             {
-                _ = pending.ContinueWith(
-                    task => Report(task.Exception!.GetBaseException()),
-                    CancellationToken.None,
-                    TaskContinuationOptions.OnlyOnFaulted
-                        | TaskContinuationOptions.ExecuteSynchronously,
-                    TaskScheduler.Default
+                Observe(
+                    pending.ContinueWith(
+                        task => Report(task.Exception!.GetBaseException()),
+                        CancellationToken.None,
+                        TaskContinuationOptions.OnlyOnFaulted
+                            | TaskContinuationOptions.ExecuteSynchronously,
+                        TaskScheduler.Default
+                    )
                 );
             }
         }
