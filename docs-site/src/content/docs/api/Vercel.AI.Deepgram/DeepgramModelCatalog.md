@@ -23,7 +23,7 @@ Deepgram model catalog. Maps to `deepgram-model-catalog.ts`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramModelCatalog.cs#L149)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramModelCatalog.cs#L165)
 
 ## Methods
 
@@ -48,7 +48,7 @@ Returns the request configuration of a speech model id. Maps to `getDeepgramSpee
 
 **Returns:** [DeepgramSpeechCapabilities](/api/Vercel.AI.Deepgram/DeepgramSpeechCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramModelCatalog.cs#L194)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramModelCatalog.cs#L223)
 
 <a id="Vercel_AI_Deepgram_DeepgramModelCatalog_GetDeepgramTranscriptionModelEntry_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramModelCatalog_GetDeepgramTranscriptionModelEntry_System_String_"></a>
@@ -71,4 +71,4 @@ Returns the capabilities of a transcription model id. Maps to `getDeepgramTransc
 
 **Returns:** [DeepgramTranscriptionCapabilities](/api/Vercel.AI.Deepgram/DeepgramTranscriptionCapabilities/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramModelCatalog.cs#L223)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramModelCatalog.cs#L255)

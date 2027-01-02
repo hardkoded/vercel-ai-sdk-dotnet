@@ -65,7 +65,7 @@ Headers merged over the provider headers.
 
 **Value:** [IDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L179)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L182)
 
 <a id="Vercel_AI_Deepgram_DeepgramSpeechRequest_Instructions_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramSpeechRequest_Instructions"></a>
@@ -82,7 +82,7 @@ Ignored. Deepgram does not accept instructions; a warning is returned.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L171)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L174)
 
 <a id="Vercel_AI_Deepgram_DeepgramSpeechRequest_Language_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramSpeechRequest_Language"></a>
@@ -95,11 +95,11 @@ public string? Language { get; set; }
 ```
 
 
-Language. Used to compose family model ids. `auto` falls back to `en`.
+Language. Used to compose family model ids. `auto` uses the language of a full voice name, or `en`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L168)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L171)
 
 <a id="Vercel_AI_Deepgram_DeepgramSpeechRequest_OutputFormat_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramSpeechRequest_OutputFormat"></a>
@@ -116,7 +116,7 @@ Output format, such as `mp3`, `wav`, or `linear16_16000`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L162)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L165)
 
 <a id="Vercel_AI_Deepgram_DeepgramSpeechRequest_ProviderOptions_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramSpeechRequest_ProviderOptions"></a>
@@ -133,7 +133,7 @@ Provider options. The `deepgram` object is read.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L174)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L177)
 
 <a id="Vercel_AI_Deepgram_DeepgramSpeechRequest_Speed_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramSpeechRequest_Speed"></a>
@@ -150,7 +150,7 @@ Speaking rate, sent as the `speed` query parameter.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L165)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L168)
 
 <a id="Vercel_AI_Deepgram_DeepgramSpeechRequest_Text_"></a>
 <a id="Vercel_AI_Deepgram_DeepgramSpeechRequest_Text"></a>
@@ -180,8 +180,9 @@ public string? Voice { get; set; }
 ```
 
 
-Voice. Required for the `aura`, `aura-2` and `flux` family ids, where it becomes part of the model id.
+Voice of the `aura`, `aura-2` and `flux` family ids, where it becomes part of the model id: a name
+(`thalia`) or a full name of the same family (`aura-2-thalia-en`). When it is omitted, a default English voice is used.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L159)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Deepgram/DeepgramProvider.cs#L162)

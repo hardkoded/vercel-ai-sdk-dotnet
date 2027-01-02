@@ -155,7 +155,10 @@ public sealed class DeepgramSpeechRequest
     /// <summary>Text to speak.</summary>
     public string Text { get; }
 
-    /// <summary>Voice. Required for the <c>aura</c>, <c>aura-2</c> and <c>flux</c> family ids, where it becomes part of the model id.</summary>
+    /// <summary>
+    /// Voice of the <c>aura</c>, <c>aura-2</c> and <c>flux</c> family ids, where it becomes part of the model id: a name
+    /// (<c>thalia</c>) or a full name of the same family (<c>aura-2-thalia-en</c>). When it is omitted, a default English voice is used.
+    /// </summary>
     public string? Voice { get; set; }
 
     /// <summary>Output format, such as <c>mp3</c>, <c>wav</c>, or <c>linear16_16000</c>.</summary>
@@ -164,7 +167,7 @@ public sealed class DeepgramSpeechRequest
     /// <summary>Speaking rate, sent as the <c>speed</c> query parameter.</summary>
     public double? Speed { get; set; }
 
-    /// <summary>Language. Used to compose family model ids. <c>auto</c> falls back to <c>en</c>.</summary>
+    /// <summary>Language. Used to compose family model ids. <c>auto</c> uses the language of a full voice name, or <c>en</c>.</summary>
     public string? Language { get; set; }
 
     /// <summary>Ignored. Deepgram does not accept instructions; a warning is returned.</summary>
