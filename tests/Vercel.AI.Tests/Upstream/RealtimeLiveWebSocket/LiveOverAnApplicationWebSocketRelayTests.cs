@@ -2,7 +2,6 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
-using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Operations;
@@ -504,15 +503,16 @@ public sealed class LiveOverAnApplicationWebSocketRelayTests : IDisposable
     [Fact]
     [UpstreamTest(
         Prefix + "bounds startup while waiting for the provider and releases playback",
-        Coverage = UpstreamCoverage.Covered,
-        Note = "Waits on the real clock; the startup timeout is 50 ms."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Bounds_startup_while_waiting_for_the_provider_and_releases_playback()
     {
-        var session = Create(startupTimeoutMs: 50);
+        var clock = new ManualClock();
+        var session = Create(startupTimeoutMs: 50, clock: clock);
         await session.Connect();
         _browser.Socket.Open();
-        await Task.Delay(300);
+        await clock.AdvanceAsync(TimeSpan.FromMilliseconds(51));
+        await Flush();
 
         Assert.Equal(RealtimeStatus.Error, session.Snapshot.Status);
         Assert.Equal(1, _browser.Contexts[0].CloseCount);
@@ -700,12 +700,12 @@ public sealed class LiveOverAnApplicationWebSocketRelayTests : IDisposable
     [UpstreamTest(
         Prefix
             + "keeps the last usage as unconfirmed on loss and has a 15-second graceful close deadline",
-        Coverage = UpstreamCoverage.Covered,
-        Note = "Waits on the real clock for the 15 s deadline: no clock is injected."
+        Coverage = UpstreamCoverage.Covered
     )]
     public async Task Keeps_the_last_usage_as_unconfirmed_on_loss_and_has_a_15_second_graceful_close_deadline()
     {
-        var session = Create();
+        var clock = new ManualClock();
+        var session = Create(clock: clock);
         await Ready(session);
         await Emit(
             new
@@ -715,15 +715,14 @@ public sealed class LiveOverAnApplicationWebSocketRelayTests : IDisposable
                 raw = new { },
             }
         );
-        var clock = Stopwatch.StartNew();
         var closing = session.Close();
-        await Task.Delay(14_000);
+        await clock.AdvanceAsync(TimeSpan.FromMilliseconds(14_999));
         Assert.Equal(RealtimeStatus.Closing, session.Snapshot.Status);
         Assert.False(closing.IsCompleted);
+        await clock.AdvanceAsync(TimeSpan.FromMilliseconds(1));
         await closing.WaitAsync(TimeSpan.FromSeconds(5));
         await Flush();
 
-        Assert.True(clock.ElapsedMilliseconds >= 14_900);
         Assert.Equal(5, session.Snapshot.Session!.Usage!.Seconds);
         Assert.Equal(RealtimeFinalization.Unconfirmed, session.Snapshot.Session.Finalization);
     }
@@ -831,7 +830,8 @@ public sealed class LiveOverAnApplicationWebSocketRelayTests : IDisposable
         List<Exception>? errors = null,
         RealtimeModelV4SessionConfig? sessionConfig = null,
         int? startupTimeoutMs = null,
-        BrowserRealtimeTransportFactory? transportFactory = null
+        BrowserRealtimeTransportFactory? transportFactory = null,
+        ManualClock? clock = null
     )
     {
         var session = new Session(
@@ -850,6 +850,7 @@ public sealed class LiveOverAnApplicationWebSocketRelayTests : IDisposable
                 OnError = errors == null ? null : errors.Add,
                 HttpClient = _browser.CreateHttpClient(),
                 AudioEnvironment = _browser.Environment,
+                ScheduleTimeout = clock == null ? null : clock.Schedule,
                 CreateWebSocket = _browser.CreateWebSocket,
                 TransportFactory = transportFactory,
             }

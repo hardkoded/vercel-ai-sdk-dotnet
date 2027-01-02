@@ -120,7 +120,8 @@ public sealed class ClientDelegationRuntimeCorrectnessTests : IDisposable
     )
     {
         var errors = new Errors();
-        var session = Create(startupTimeoutMs: 1_000, errors: errors);
+        var clock = new ManualClock();
+        var session = Create(startupTimeoutMs: 50, errors: errors, clock: clock);
         Task? replacement = null;
         session.OnPublish = published =>
         {
@@ -143,8 +144,7 @@ public sealed class ClientDelegationRuntimeCorrectnessTests : IDisposable
         _browser.Socket.Open();
         await Emit("""{"type":"session-started","sessionId":"replacement","raw":{}}""");
         await Flush();
-        // Past the startup timeout, which the session must have cleared. Upstream uses 50 ms on fake timers.
-        await Task.Delay(1_100);
+        await clock.AdvanceAsync(TimeSpan.FromMilliseconds(51));
         Assert.Equal(RealtimeStatus.Connected, session.Snapshot.Status);
         Assert.Equal("replacement", session.Snapshot.Session?.SessionId);
         await session.SendEvent(
@@ -228,7 +228,8 @@ public sealed class ClientDelegationRuntimeCorrectnessTests : IDisposable
     )]
     public async Task Does_not_arm_an_old_close_deadline_or_send_close_through_a_subscriber_replacement()
     {
-        var session = Create(closeTimeoutMs: 20);
+        var clock = new ManualClock();
+        var session = Create(closeTimeoutMs: 20, clock: clock);
         await Ready(session);
         var old = _browser.Socket;
         Task? replacement = null;
@@ -249,6 +250,7 @@ public sealed class ClientDelegationRuntimeCorrectnessTests : IDisposable
         _browser.Socket.Open();
         await Emit("""{"type":"session-started","sessionId":"new","raw":{}}""");
         await Flush();
+        await clock.AdvanceAsync(TimeSpan.FromMilliseconds(21));
 
         Assert.Equal(RealtimeStatus.Connected, session.Snapshot.Status);
         Assert.Equal(["session-start"], SentTypes(_browser.Socket));
@@ -853,7 +855,8 @@ public sealed class ClientDelegationRuntimeCorrectnessTests : IDisposable
         int? startupTimeoutMs = null,
         int? closeTimeoutMs = null,
         double? maxPlaybackBufferSeconds = null,
-        RealtimeModelV4SessionConfig? sessionConfig = null
+        RealtimeModelV4SessionConfig? sessionConfig = null,
+        ManualClock? clock = null
     )
     {
         var session = new Session(
@@ -872,6 +875,7 @@ public sealed class ClientDelegationRuntimeCorrectnessTests : IDisposable
                 OnError = errors == null ? null : errors.Report,
                 HttpClient = _browser.CreateHttpClient(),
                 AudioEnvironment = _browser.Environment,
+                ScheduleTimeout = clock == null ? null : clock.Schedule,
                 CreateWebSocket = _browser.CreateWebSocket,
             }
         );

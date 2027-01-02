@@ -79,6 +79,15 @@ public sealed class BrowserRealtimeWebRTCOptions
 
     /// <summary>Called once when teardown begins, before capture callbacks.</summary>
     public Action? OnClosing { get; init; }
+
+    /// <summary>
+    /// Schedules the startup, disconnect and finish timers and returns a handle that cancels one. Stands in for the global
+    /// <c>setTimeout</c>. .NET-only seam for testing.
+    /// </summary>
+    internal Func<TimeSpan, Action, IDisposable>? ScheduleTimeout { get; init; }
+
+    /// <summary>Receives each task that is not awaited. .NET-only seam for testing.</summary>
+    internal Action<Task>? OnTaskStarted { get; init; }
 }
 
 /// <summary>The options of <see cref="BrowserRealtimeWebRTC.ConnectAsync"/>. Maps to the parameter of <c>connect</c>.</summary>
@@ -283,7 +292,7 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
                     trackEvent.Streams.Count > 0
                         ? trackEvent.Streams[0]
                         : _options.Environment.CreateMediaStream([trackEvent.Track]);
-                _ = PlayAsync(audio, Current);
+                Observe(PlayAsync(audio, Current));
             };
             pc.OnConnectionStateChange = () =>
             {
@@ -1056,29 +1065,40 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
         await winner.ConfigureAwait(false);
     }
 
-    private static CancellationTokenSource Schedule(object state, Action action, int milliseconds)
+    private CancellationTokenSource Schedule(object state, Action action, int milliseconds)
     {
         var source = new CancellationTokenSource();
         var token = source.Token;
+        void Elapsed()
+        {
+            lock (state)
+            {
+                // A callback that lost the race with Clear must not run.
+                if (!token.IsCancellationRequested)
+                {
+                    action();
+                }
+            }
+        }
+
+        if (_options.ScheduleTimeout is { } schedule)
+        {
+            var handle = schedule(TimeSpan.FromMilliseconds(milliseconds), Elapsed);
+            token.Register(handle.Dispose);
+            return source;
+        }
+
         _ = Task.Delay(milliseconds, token)
             .ContinueWith(
-                _ =>
-                {
-                    lock (state)
-                    {
-                        // A callback that lost the race with Clear must not run.
-                        if (!token.IsCancellationRequested)
-                        {
-                            action();
-                        }
-                    }
-                },
+                _ => Elapsed(),
                 CancellationToken.None,
                 TaskContinuationOptions.NotOnCanceled,
                 TaskScheduler.Default
             );
         return source;
     }
+
+    private void Observe(Task task) => _options.OnTaskStarted?.Invoke(task);
 
     private static void Clear(ref CancellationTokenSource? timer)
     {
@@ -1150,7 +1170,7 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
             return;
         }
 
-        _ = StopCaptureForShutdown(generation);
+        Observe(StopCaptureForShutdown(generation));
         if (generation != _generation)
         {
             return;
@@ -1181,7 +1201,7 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
         }
 
         _finishTimer = Schedule(_state, Complete, 1_000);
-        _ = AwaitDrain(drain, Complete);
+        Observe(AwaitDrain(drain, Complete));
         try
         {
             _options.OnError(error);
@@ -1250,13 +1270,13 @@ public sealed class BrowserRealtimeWebRTC : IDisposable
             return;
         }
 
-        _ = AwaitDrain(FinishAsync(), Complete);
+        Observe(AwaitDrain(FinishAsync(), Complete));
         if (generation != _generation)
         {
             return;
         }
 
-        _ = StopCaptureForShutdown(generation);
+        Observe(StopCaptureForShutdown(generation));
     }
 
     private void NotifyClosing()

@@ -78,6 +78,9 @@ public sealed class BrowserRealtimeLiveWebSocketOptions
 
     /// <summary>Opens the socket. Defaults to a <see cref="System.Net.WebSockets.ClientWebSocket"/>. .NET-only seam.</summary>
     public Func<string, IReadOnlyList<string>?, IRealtimeWebSocket>? CreateWebSocket { get; init; }
+
+    /// <summary>The <c>ScheduleTimeout</c> of the transport. .NET-only seam for testing.</summary>
+    internal Func<TimeSpan, Action, IDisposable>? ScheduleTimeout { get; init; }
 }
 
 /// <summary>Arguments of <see cref="BrowserRealtimeLiveWebSocket.Prepare"/>. Maps to the options of <c>prepare</c>.</summary>
@@ -152,6 +155,7 @@ public sealed class BrowserRealtimeLiveWebSocket : IDisposable
                 }
             },
             CreateWebSocket = options.CreateWebSocket,
+            ScheduleTimeout = options.ScheduleTimeout,
         };
         _transport = (options.TransportFactory ?? (o => new BrowserRealtimeTransport(o)))(
             transportOptions
