@@ -411,7 +411,7 @@ public sealed class OpenAICompatibleImageTests
         var capture = EditCapture();
         var model = Image(capture);
         var bytes = new byte[] { 137, 80, 78, 71 };
-        var files = new[] { ImageModelFile.FromFile(bytes, "image/png", "cat.png") };
+        var files = new[] { ImageModelFile.FromFile(bytes, "image/png") };
         await model.DoGenerateAsync(
             new ImageCallOptions("Turn the cat into a dog")
             {
@@ -424,7 +424,7 @@ public sealed class OpenAICompatibleImageTests
             CancellationToken.None
         );
         Assert.EndsWith("/images/edits", capture.Requests[0].Uri!.AbsolutePath);
-        Assert.Contains("cat.png", capture.Requests[0].Body);
+        Assert.Contains("name=\"image\"; filename=\"blob\"", capture.Requests[0].Body);
         Assert.Contains("Turn the cat into a dog", capture.Requests[0].Body);
         Assert.Matches("name=\"quality\"\r\n\r\nhd\r\n", capture.Requests[0].Body);
         Assert.Matches("name=\"output_compression\"\r\n\r\n80\r\n", capture.Requests[0].Body);
@@ -443,8 +443,8 @@ public sealed class OpenAICompatibleImageTests
         var capture = EditCapture();
         var model = Image(capture);
         var bytes = new byte[] { 137, 80, 78, 71 };
-        var files = new[] { ImageModelFile.FromFile(bytes, "image/png", "image.png") };
-        var mask = ImageModelFile.FromFile(bytes, "image/png", "mask.png");
+        var files = new[] { ImageModelFile.FromFile(bytes, "image/png") };
+        var mask = ImageModelFile.FromFile(bytes, "image/png");
         await model.DoGenerateAsync(
             new ImageCallOptions("Add a flamingo to the pool") { Files = files, Mask = mask },
             CancellationToken.None
@@ -454,7 +454,7 @@ public sealed class OpenAICompatibleImageTests
             capture.Requests[0].Body.IndexOf("name=\"mask\"", StringComparison.Ordinal) >= 0
                 || capture.Requests[0].Body.IndexOf("name=mask", StringComparison.Ordinal) >= 0
         );
-        Assert.Contains("mask.png", capture.Requests[0].Body);
+        Assert.Contains("name=\"mask\"; filename=\"blob\"", capture.Requests[0].Body);
     }
 
     [Fact]
@@ -468,7 +468,7 @@ public sealed class OpenAICompatibleImageTests
         var capture = EditCapture();
         var model = Image(capture);
         var bytes = new byte[] { 104, 101, 108, 108, 111 };
-        var files = new[] { ImageModelFile.FromFile(bytes, "image/png", "image-0.png") };
+        var files = new[] { ImageModelFile.FromFile(bytes, "image/png") };
         await model.DoGenerateAsync(
             new ImageCallOptions("Edit this image") { Files = files },
             CancellationToken.None
@@ -493,8 +493,8 @@ public sealed class OpenAICompatibleImageTests
         var bytes = new byte[] { 137, 80, 78, 71 };
         var files = new[]
         {
-            ImageModelFile.FromFile(bytes, "image/png", "one.png"),
-            ImageModelFile.FromFile(bytes, "image/png", "two.png"),
+            ImageModelFile.FromFile(bytes, "image/png"),
+            ImageModelFile.FromFile(bytes, "image/png"),
             ImageModelFile.FromUrl("https://example.com/three.png"),
         };
         await model.DoGenerateAsync(
@@ -505,13 +505,11 @@ public sealed class OpenAICompatibleImageTests
             },
             CancellationToken.None
         );
-        Assert.Contains("one.png", capture.Requests[^1].Body);
-        Assert.Contains("two.png", capture.Requests[^1].Body);
         Assert.Equal("https://example.com/three.png", capture.Requests[0].Uri!.AbsoluteUri);
         Assert.False(capture.Requests[0].Headers.ContainsKey("Authorization"));
         var parts = capture.Requests[^1].Body.Split("name=\"image[]\"; filename=");
         Assert.Equal(4, parts.Length);
-        Assert.StartsWith("\"blob\"", parts[3]);
+        Assert.All(parts.Skip(1), part => Assert.StartsWith("\"blob\"", part));
         Assert.Contains("hello", parts[3]);
         Assert.Contains("name=\"mask\"; filename=\"blob\"", parts[3]);
         Assert.Contains("\r\n\r\nmask\r\n", parts[3]);
@@ -528,10 +526,7 @@ public sealed class OpenAICompatibleImageTests
         var capture = EditCapture();
         capture.ResponseHeaders["x-request-id"] = "req-1";
         var model = Image(capture, clock: () => stamp);
-        var files = new[]
-        {
-            ImageModelFile.FromFile(new byte[] { 137, 80, 78, 71 }, "image/png", "image.png"),
-        };
+        var files = new[] { ImageModelFile.FromFile(new byte[] { 137, 80, 78, 71 }, "image/png") };
         var result = await model.DoGenerateAsync(
             new ImageCallOptions("Edit this image") { Files = files },
             CancellationToken.None
@@ -555,7 +550,7 @@ public sealed class OpenAICompatibleImageTests
                 "{\"data\":[{\"b64_json\":\"aGVsbG8=\"}],\"usage\":{\"input_tokens\":5,\"output_tokens\":2,\"total_tokens\":7}}",
         };
         var model = Image(capture);
-        var files = new[] { ImageModelFile.FromFile(new byte[] { 1, 2, 3 }, "image/png", "a.png") };
+        var files = new[] { ImageModelFile.FromFile(new byte[] { 1, 2, 3 }, "image/png") };
         var result = await model.DoGenerateAsync(
             new ImageCallOptions("edit") { Files = files },
             CancellationToken.None
@@ -573,7 +568,7 @@ public sealed class OpenAICompatibleImageTests
     public async Task Omitted_edit_usage_stays_unset()
     {
         var model = Image(EditCapture());
-        var files = new[] { ImageModelFile.FromFile(new byte[] { 1 }, "image/png", "a.png") };
+        var files = new[] { ImageModelFile.FromFile(new byte[] { 1 }, "image/png") };
         var result = await model.DoGenerateAsync(
             new ImageCallOptions("edit") { Files = files },
             CancellationToken.None

@@ -23,7 +23,7 @@ An image sent to `doGenerate` as a file or URL.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L17)
 
 ## Properties
 
@@ -34,15 +34,16 @@ An image sent to `doGenerate` as a file or URL.
 
 
 ```csharp
+[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 public string? Base64 { get; }
 ```
 
 
-Base64 text when the file was created with [FromBase64(string, string, string)](#Vercel_AI_Operations_ImageModelFile_FromBase64_System_String_System_String_System_String_); otherwise null.
+Base64 text when the file was created with [FromBase64(string, string)](#Vercel_AI_Operations_ImageModelFile_FromBase64_System_String_System_String_); otherwise null.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L59)
 
 <a id="Vercel_AI_Operations_ImageModelFile_Data_"></a>
 <a id="Vercel_AI_Operations_ImageModelFile_Data"></a>
@@ -51,6 +52,7 @@ Base64 text when the file was created with [FromBase64(string, string, string)](
 
 
 ```csharp
+[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 public byte[]? Data { get; }
 ```
 
@@ -59,24 +61,7 @@ Bytes when [Type](#Vercel_AI_Operations_ImageModelFile_Type) is `file`. Decoded 
 
 **Value:** [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L59)
-
-<a id="Vercel_AI_Operations_ImageModelFile_FileName_"></a>
-<a id="Vercel_AI_Operations_ImageModelFile_FileName"></a>
-
-### FileName
-
-
-```csharp
-public string? FileName { get; set; }
-```
-
-
-File name used when a provider uploads the file as multipart form data.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L68)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L55)
 
 <a id="Vercel_AI_Operations_ImageModelFile_MediaType_"></a>
 <a id="Vercel_AI_Operations_ImageModelFile_MediaType"></a>
@@ -85,6 +70,7 @@ File name used when a provider uploads the file as multipart form data.
 
 
 ```csharp
+[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 public string? MediaType { get; }
 ```
 
@@ -93,7 +79,7 @@ Media type of a file image.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L65)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L63)
 
 <a id="Vercel_AI_Operations_ImageModelFile_ProviderOptions_"></a>
 <a id="Vercel_AI_Operations_ImageModelFile_ProviderOptions"></a>
@@ -102,6 +88,7 @@ Media type of a file image.
 
 
 ```csharp
+[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 public IReadOnlyDictionary<string, JsonElement>? ProviderOptions { get; set; }
 ```
 
@@ -110,7 +97,7 @@ Provider options for this file, keyed by provider id.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L71)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L67)
 
 <a id="Vercel_AI_Operations_ImageModelFile_Type_"></a>
 <a id="Vercel_AI_Operations_ImageModelFile_Type"></a>
@@ -127,7 +114,7 @@ public string Type { get; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L48)
 
 <a id="Vercel_AI_Operations_ImageModelFile_Url_"></a>
 <a id="Vercel_AI_Operations_ImageModelFile_Url"></a>
@@ -136,6 +123,7 @@ public string Type { get; }
 
 
 ```csharp
+[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 public string? Url { get; }
 ```
 
@@ -144,18 +132,18 @@ URL when [Type](#Vercel_AI_Operations_ImageModelFile_Type) is `url`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L56)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L51)
 
 ## Methods
 
 <a id="Vercel_AI_Operations_ImageModelFile_FromBase64_"></a>
-<a id="Vercel_AI_Operations_ImageModelFile_FromBase64_System_String_System_String_System_String_"></a>
+<a id="Vercel_AI_Operations_ImageModelFile_FromBase64_System_String_System_String_"></a>
 
-### FromBase64(string, string, string?)
+### FromBase64(string, string)
 
 
 ```csharp
-public static ImageModelFile FromBase64(string data, string mediaType, string? fileName = null)
+public static ImageModelFile FromBase64(string data, string mediaType)
 ```
 
 
@@ -167,20 +155,19 @@ Creates an image from base64 text. Providers that send base64 pass the text unch
 | --- | --- | --- |
 | `data` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `mediaType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-| `fileName` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
 **Returns:** [ImageModelFile](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L32)
 
 <a id="Vercel_AI_Operations_ImageModelFile_FromFile_"></a>
-<a id="Vercel_AI_Operations_ImageModelFile_FromFile_System_Byte___System_String_System_String_"></a>
+<a id="Vercel_AI_Operations_ImageModelFile_FromFile_System_Byte___System_String_"></a>
 
-### FromFile(byte[], string, string?)
+### FromFile(byte[], string)
 
 
 ```csharp
-public static ImageModelFile FromFile(byte[] data, string mediaType, string? fileName = null)
+public static ImageModelFile FromFile(byte[] data, string mediaType)
 ```
 
 
@@ -192,11 +179,10 @@ Creates a binary image.
 | --- | --- | --- |
 | `data` | [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte) |  |
 | `mediaType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-| `fileName` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
 **Returns:** [ImageModelFile](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L24)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L26)
 
 <a id="Vercel_AI_Operations_ImageModelFile_FromUrl_"></a>
 <a id="Vercel_AI_Operations_ImageModelFile_FromUrl_System_String_"></a>
@@ -219,4 +205,4 @@ Creates a URL image.
 
 **Returns:** [ImageModelFile](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L20)

@@ -23,22 +23,15 @@ public sealed class ImageModelFile
     }
 
     /// <summary>Creates a binary image.</summary>
-    public static ImageModelFile FromFile(byte[] data, string mediaType, string? fileName = null)
+    public static ImageModelFile FromFile(byte[] data, string mediaType)
     {
-        return new ImageModelFile("file", null, data ?? Array.Empty<byte>(), mediaType)
-        {
-            FileName = fileName,
-        };
+        return new ImageModelFile("file", null, data ?? Array.Empty<byte>(), mediaType);
     }
 
     /// <summary>Creates an image from base64 text. Providers that send base64 pass the text unchanged.</summary>
-    public static ImageModelFile FromBase64(string data, string mediaType, string? fileName = null)
+    public static ImageModelFile FromBase64(string data, string mediaType)
     {
-        return new ImageModelFile("file", null, null, mediaType)
-        {
-            Base64 = data ?? string.Empty,
-            FileName = fileName,
-        };
+        return new ImageModelFile("file", null, null, mediaType) { Base64 = data ?? string.Empty };
     }
 
     private ImageModelFile(string type, string? url, byte[]? data, string? mediaType)
@@ -69,13 +62,6 @@ public sealed class ImageModelFile
     /// <summary>Media type of a file image.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? MediaType { get; }
-
-    /// <summary>
-    /// File name used when a provider uploads the file as multipart form data. The OpenAI image model does not send
-    /// it.
-    /// </summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? FileName { get; set; }
 
     /// <summary>Provider options for this file, keyed by provider id.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

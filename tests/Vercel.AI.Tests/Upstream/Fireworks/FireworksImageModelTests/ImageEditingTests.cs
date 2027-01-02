@@ -27,8 +27,8 @@ public sealed class ImageEditingTests
         var model = Image(capture, Flux);
         var files = new[]
         {
-            ImageModelFile.FromFile(new byte[] { 1 }, "image/png", "a.png"),
-            ImageModelFile.FromFile(new byte[] { 2 }, "image/png", "b.png"),
+            ImageModelFile.FromFile(new byte[] { 1 }, "image/png"),
+            ImageModelFile.FromFile(new byte[] { 2 }, "image/png"),
         };
         var result = await model.DoGenerateAsync(
             new ImageCallOptions("edit") { Files = files },

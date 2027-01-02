@@ -271,7 +271,7 @@ public sealed class DeepInfraImageModel : IImageModel, IImageCallOptionsModel
             );
         }
 
-        return new MultipartFile(OpenAICompatibleImages.FileContent(file), file.FileName ?? "blob");
+        return new MultipartFile(OpenAICompatibleImages.FileContent(file));
     }
 
     private static (string Width, string Height)? SplitSize(string? size)
