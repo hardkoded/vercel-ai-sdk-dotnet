@@ -421,7 +421,9 @@ public sealed class MistralRealtimeTransport : IRealtimeModelV4Transport
             }
         }
 
-        OnTaskStarted?.Invoke(RunCleanup(disconnected, completion, syncError));
+        // A variable first: ?.Invoke does not evaluate its argument when no observer is set.
+        var cleanup = RunCleanup(disconnected, completion, syncError);
+        OnTaskStarted?.Invoke(cleanup);
         return completion.Task;
     }
 
