@@ -2,6 +2,7 @@
 // Copyright 2026 Darío Kondratiuk
 // SPDX-License-Identifier: Apache-2.0
 
+using System.Collections;
 using System.Text.Json;
 using Vercel.AI.GenerateText;
 using Vercel.AI.Provider;
@@ -14,6 +15,8 @@ public sealed class CreateRestrictedTelemetryDispatcherTests
 {
     private const string Id =
         "packages/ai/src/generate-text/restricted-telemetry-dispatcher.test.ts::createRestrictedTelemetryDispatcher::";
+
+    private const string SkipUnusedEndEventCommit = "3297dfe33b59a4d9c951d465197ed0e1ec6e608c";
 
     private static readonly IReadOnlyDictionary<string, object?> RuntimeContext = new Dictionary<
         string,
@@ -640,6 +643,74 @@ public sealed class CreateRestrictedTelemetryDispatcherTests
         Assert.Equal(1, wrapper.Calls);
     }
 
+    [Fact]
+    [UpstreamTest(
+        Id + "skips restricting steps in onEnd when no integration defines onEnd",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = SkipUnusedEndEventCommit
+    )]
+    public async Task Skips_restricting_steps_in_onEnd_when_no_integration_defines_onEnd()
+    {
+        var telemetryDispatcher =
+            GenerateTextRestrictedTelemetryDispatcher.CreateRestrictedTelemetryDispatcher(
+                new TelemetryOptions
+                {
+                    Integrations = [OnStart(_ => { })],
+                    IncludeRuntimeContext = IncludeRuntimeContext,
+                }
+            );
+        var (source, steps) = EndEventWithCountedSteps();
+
+        await telemetryDispatcher.OnEndAsync(source, CancellationToken.None);
+
+        Assert.Equal(0, steps.Reads);
+    }
+
+    [Fact]
+    [UpstreamTest(
+        Id + "skips restricting steps in onEnd when telemetry is disabled",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = SkipUnusedEndEventCommit
+    )]
+    public async Task Skips_restricting_steps_in_onEnd_when_telemetry_is_disabled()
+    {
+        var calls = 0;
+        var telemetryDispatcher =
+            GenerateTextRestrictedTelemetryDispatcher.CreateRestrictedTelemetryDispatcher(
+                new TelemetryOptions
+                {
+                    IsEnabled = false,
+                    Integrations = [OnEnd(_ => calls++)],
+                    IncludeRuntimeContext = IncludeRuntimeContext,
+                }
+            );
+        var (source, steps) = EndEventWithCountedSteps();
+
+        await telemetryDispatcher.OnEndAsync(source, CancellationToken.None);
+
+        Assert.Equal(0, steps.Reads);
+        Assert.Equal(0, calls);
+    }
+
+    // Stands in for upstream's `steps` getter spy: counts the reads after the event is built.
+    private static (GenerateTextEndEvent Event, CountedSteps Steps) EndEventWithCountedSteps()
+    {
+        var steps = new CountedSteps(CreateStepResult());
+        var source = new GenerateTextEndEvent(
+            new GenerateTextResult(
+                "Hello",
+                null,
+                steps,
+                FinishReason.Stop,
+                LanguageModelUsage.Null,
+                null,
+                []
+            )
+        );
+        steps.Reads = 0;
+        return (source, steps);
+    }
+
     private static TestTelemetry OnStart(Action<GenerateTextStartEvent> capture) =>
         new()
         {
@@ -666,6 +737,37 @@ public sealed class CreateRestrictedTelemetryDispatcherTests
             capture(e);
             return Task.CompletedTask;
         };
+
+    private sealed class CountedSteps(params StepResult[] steps) : IReadOnlyList<StepResult>
+    {
+        public int Reads { get; set; }
+
+        public int Count
+        {
+            get
+            {
+                Reads++;
+                return steps.Length;
+            }
+        }
+
+        public StepResult this[int index]
+        {
+            get
+            {
+                Reads++;
+                return steps[index];
+            }
+        }
+
+        public IEnumerator<StepResult> GetEnumerator()
+        {
+            Reads++;
+            return ((IEnumerable<StepResult>)steps).GetEnumerator();
+        }
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+    }
 
     private sealed class PassThroughExecuteTool : IExecuteTool
     {
