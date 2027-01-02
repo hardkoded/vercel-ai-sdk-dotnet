@@ -203,6 +203,7 @@ internal sealed class StreamContentAccumulator
                 delta: p.Text
             ),
             ReasoningEndPart p => _blocks.Update(true, BlockPhase.End, p.Id, p.ProviderMetadata),
+            CustomPart p => Add(new GeneratedCustom(p.Kind, p.ProviderMetadata)),
             FilePart p => Add(new GeneratedFileContent(p.File, p.ProviderMetadata)),
             SourcePart p => Add(p.Source),
             DocumentSourcePart p => Add(p.Source),
