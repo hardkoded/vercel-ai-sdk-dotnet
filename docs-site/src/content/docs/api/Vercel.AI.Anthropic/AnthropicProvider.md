@@ -27,7 +27,7 @@ Anthropic provider: the Messages, Files and Skills APIs.
 
 **Derived:** [AnthropicAwsProvider](/api/Vercel.AI.Anthropic/AnthropicAwsProvider/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L1089)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L1093)
 
 ## Constructors
 
@@ -51,7 +51,7 @@ Creates a provider.
 | `httpClient` | [HttpClient](https://learn.microsoft.com/dotnet/api/system.net.http.httpclient) |  |
 | `options` | [AnthropicOptions](/api/Vercel.AI.Anthropic/AnthropicOptions/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L1092)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L1096)
 
 ## Methods
 
@@ -77,7 +77,7 @@ Creates a provider.
 
 **Returns:** [AnthropicProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L1096)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L1100)
 
 <a id="Vercel_AI_Anthropic_AnthropicProvider_FileStore_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicProvider_FileStore"></a>
@@ -94,7 +94,7 @@ Returns a file store, or &lt;a href="https://learn.microsoft.com/dotnet/csharp/l
 
 **Returns:** [IFileStore](/api/Vercel.AI.Operations/IFileStore/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L1125)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L1129)
 
 <a id="Vercel_AI_Anthropic_AnthropicProvider_Files_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicProvider_Files"></a>
@@ -111,7 +111,7 @@ Files API client.
 
 **Returns:** [AnthropicFiles](/api/Vercel.AI.Anthropic/AnthropicFiles/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L1108)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L1112)
 
 <a id="Vercel_AI_Anthropic_AnthropicProvider_SkillStore_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicProvider_SkillStore"></a>
@@ -128,7 +128,7 @@ Returns a skill store, or &lt;a href="https://learn.microsoft.com/dotnet/csharp/
 
 **Returns:** [ISkillStore](/api/Vercel.AI.Operations/ISkillStore/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L1131)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L1135)
 
 <a id="Vercel_AI_Anthropic_AnthropicProvider_Skills_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicProvider_Skills"></a>
@@ -145,4 +145,4 @@ Skills API client.
 
 **Returns:** [AnthropicSkills](/api/Vercel.AI.Anthropic/AnthropicSkills/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L1114)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicProvider.cs#L1118)

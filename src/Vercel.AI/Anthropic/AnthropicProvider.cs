@@ -103,6 +103,10 @@ public class AnthropicOptions
 /// A provider that speaks the Anthropic Messages API, such as <see cref="AnthropicProvider"/> or a host that serves
 /// Anthropic models. It has no Files or Skills API of its own.
 /// </summary>
+/// <remarks>
+/// Specific to .NET, with no upstream counterpart: it keeps <c>Files()</c> and <c>Skills()</c> off the hosts that
+/// lack them, which a subclass of <see cref="AnthropicProvider"/> could not do.
+/// </remarks>
 public abstract class AnthropicMessagesProvider
     : ProviderBase,
         Operations.IBatchProvider,
