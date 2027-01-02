@@ -91,21 +91,6 @@ public sealed class DoGenerateWithFluxTtsTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "should throw when no voice is provided",
-        Coverage = UpstreamCoverage.Covered,
-        Commit = Commit
-    )]
-    public async Task Should_throw_when_no_voice_is_provided()
-    {
-        var exception = await Assert.ThrowsAnyAsync<Exception>(() =>
-            Model(AudioResponse(), "flux")
-                .GenerateAsync(new DeepgramSpeechRequest("Hello there."), CancellationToken.None)
-        );
-        Assert.Contains("requires a `voice` to be set", exception.Message);
-    }
-
-    [Fact]
-    [UpstreamTest(
         Prefix + "should pass speed, expressivity, and the Flux-only output settings",
         Coverage = UpstreamCoverage.Covered,
         Commit = Commit

@@ -3473,9 +3473,13 @@ var result = StreamTranscription.Start(
 
 ## Deepgram Flux text-to-speech
 
-`DeepgramProvider.SpeechModel("flux")` synthesizes speech with Deepgram's Flux voices. Like `aura-2`, the bare family id composes the model id from the call: `DeepgramSpeechRequest.Voice = "haley"` and `Language = "es"` produce `flux-haley-es` (the language defaults to `en`). A full id such as `flux-kit-en` passes through, and then a `Voice` or `Language` that differs from it is ignored with a warning. A family id without a `Voice` throws.
+`DeepgramProvider.SpeechModel("flux")` synthesizes speech with Deepgram's Flux voices. Like `aura-2`, the bare family id composes the model id from the call: `DeepgramSpeechRequest.Voice = "haley"` and `Language = "es"` produce `flux-haley-es` (the language defaults to `en`). A full id such as `flux-kit-en` passes through, and then a `Voice` or `Language` that differs from it is ignored with a warning.
 
-Flux ids go to `POST /v2/speak`. Aura ids stay on `/v1/speak`. `DeepgramModelCatalog.GetDeepgramSpeechModelEntry(id)` reports `VoiceFamily` and `Flux` for an id.
+For the family ids `aura`, `aura-2` and `flux`, `Voice` accepts a name (`thalia`) or Deepgram's full name for a voice of the same family (`aura-2-thalia-en`). A full name includes the language, so `Language` is not needed; a different `Language` is ignored with a warning. A full name without its language (`aura-2-thalia`) works like the name alone. A full name of another family throws an `InvalidArgumentException` before any request, because it would change the model.
+
+With a family id, when `Voice` is omitted or blank and `Language` is `en`, `auto`, empty, or not set, a default English voice is used: `thalia` for `aura-2`, `asteria` for `aura`, and `alexis` for `flux`. With any other `Language`, a request without a `Voice` throws. Deepgram does not detect the language: `auto` adds a warning and uses the voice's language, or `en`.
+
+Flux ids go to `POST /v2/speak`. Aura ids stay on `/v1/speak`. `DeepgramModelCatalog.GetDeepgramSpeechModelEntry(id)` reports `VoiceFamily` (the family `Name` and its `DefaultVoice`, or `null` for any other id) and `Flux` for an id.
 
 Flux accepts more output settings than Aura:
 
@@ -3499,9 +3503,9 @@ var result = StreamSpeech.Start(
 );
 ```
 
-- **Model.** `flux` (with a voice) and `aura-2` or `aura` (with a voice) compose the model id as for `GenerateAsync`. A full id such as `flux-kit-en` or `aura-2-helena-en` passes through. Anything else throws an `UnsupportedFunctionalityException` before connecting: use `GenerateAsync` for it.
+- **Model.** `flux`, `aura-2`, and `aura` compose the model id as for `GenerateAsync`. A full id such as `flux-kit-en` or `aura-2-helena-en` passes through. Anything else throws an `UnsupportedFunctionalityException` before connecting: use `GenerateAsync` for it.
 - **Output format.** The sockets emit raw audio only: `audio/pcm` (16-bit little-endian at 8000, 16000, 24000 (default), 32000, 44100 (Flux only), or 48000 Hz), `audio/pcmu`, and `audio/pcma` (8000 (default) or 16000 Hz). Other formats throw an `InvalidArgumentException`. `mp3` and the other batch formats are not available over the socket.
-- **One voice.** A stream speaks a single voice. A text part whose `Voice` differs from the stream's voice fails the stream.
+- **One voice.** A stream speaks a single voice: a text part can repeat it, by name or full name, but not change it. A different voice fails the stream.
 - **Options.** `Speed`, `providerOptions.deepgram.mipOptOut`, and `tag` are sent. An array `tag` is sent as repeated `tag` query parameters. `expressivity` is sent for Flux and ignored with a warning for Aura. `callback` throws an `InvalidArgumentException`, because the audio is delivered over the socket. `encoding`, `container`, `sampleRate`, `bitRate`, `callbackMethod`, and `Instructions` are ignored with an `unsupported` warning.
 - **Turns.** On Flux the end of the text sends `Flush`, and `Close` follows once the server reports the turn complete. On Aura `Close` follows the server's `Flushed`, and the stream finishes when the server then closes. A stream with no text sends `Close` only.
 - **Keepalive.** Flux closes a session after 60 s without a client message, so an empty `Configure` message is sent after 30 s without a send, including while the text producer is slow or paused. Aura needs none.

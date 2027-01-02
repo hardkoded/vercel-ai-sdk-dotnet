@@ -172,20 +172,18 @@ public sealed class DeepgramAuraSpeechStreamingTests
 
     [Fact]
     [UpstreamTest(
-        Prefix + "rejects a missing voice for a voice family as on batch, before connecting",
+        Prefix
+            + "rejects a missing voice for a non-English language as on batch, before connecting",
         Coverage = UpstreamCoverage.Covered,
-        Commit = Commit
+        Commit = "1b3488c5f9833178778449f449b0884ca7783235"
     )]
-    public async Task Rejects_a_missing_voice_for_a_voice_family_as_on_batch_before_connecting()
+    public async Task Rejects_a_missing_voice_for_a_non_English_language_as_on_batch_before_connecting()
     {
         var text = new PushText();
         var error = await Assert.ThrowsAsync<AiSdkException>(() =>
-            DoStreamAsync(Model("aura-2"), text)
+            DoStreamAsync(Model("aura-2"), text, language: "es")
         );
-        Assert.Equal(
-            "Deepgram speech model \"aura-2\" requires a `voice` to be set (e.g. voice: 'thalia').",
-            error.Message
-        );
+        Assert.Contains("requires a `voice` to be set", error.Message);
         Assert.True(text.Cancelled);
         Assert.Empty(MockWebSocket.Instances);
     }
@@ -504,17 +502,21 @@ public sealed class DeepgramAuraSpeechStreamingTests
         Assert.Empty(socket.Sent);
     }
 
-    [Fact]
+    [Theory]
+    [InlineData("helena")]
+    [InlineData("aura-2-helena-en")]
+    [InlineData("aura-2-thalia-es")]
+    [InlineData("flux-thalia-en")]
     [UpstreamTest(
-        Prefix + "errors the stream when a text part requests another voice",
+        Prefix + "errors the stream when a text part requests another voice (%s)",
         Coverage = UpstreamCoverage.Covered,
-        Commit = Commit
+        Commit = "1b3488c5f9833178778449f449b0884ca7783235"
     )]
-    public async Task Errors_the_stream_when_a_text_part_requests_another_voice()
+    public async Task Errors_the_stream_when_a_text_part_requests_another_voice(string partVoice)
     {
         var result = await DoStreamAsync(
             Model("aura-2"),
-            Text("Hello", new SpeechTextPart("Hi", "helena")),
+            Text("Hello", new SpeechTextPart("Hi", partVoice)),
             voice: "thalia"
         );
         var parts = Collect(result);
@@ -523,6 +525,33 @@ public sealed class DeepgramAuraSpeechStreamingTests
         var failure = await ErrorOf(parts);
         Assert.Contains("single voice per stream (\"thalia\")", failure.Message);
         Assert.NotEmpty(socket.Closes);
+    }
+
+    [Theory]
+    [InlineData("aura-2", "aura-2-thalia-en", "thalia")]
+    [InlineData("aura-2", "thalia", "aura-2-thalia-en")]
+    [InlineData("aura-2", null, "aura-2-thalia")]
+    [UpstreamTest(
+        Prefix + "accepts %s voice %j in a text part of voice %j",
+        Coverage = UpstreamCoverage.Covered,
+        Commit = "1b3488c5f9833178778449f449b0884ca7783235"
+    )]
+    public async Task Accepts_the_voice_of_the_stream_in_a_text_part(
+        string modelId,
+        string? voice,
+        string partVoice
+    )
+    {
+        var result = await DoStreamAsync(
+            Model(modelId),
+            Text("Hello", new SpeechTextPart(" again", partVoice)),
+            voice: voice
+        );
+        var socket = Socket;
+        socket.Open();
+        await Wait.UntilAsync(() => socket.Sent.Count >= 2);
+        Assert.Contains(Speak(" again"), Sent(socket));
+        await CancelAsync(result);
     }
 
     [Theory]

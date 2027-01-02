@@ -110,24 +110,6 @@ public sealed class DoGenerateTests
 
     [Fact]
     [UpstreamTest(
-        Speech + "should throw when no voice is provided",
-        Coverage = UpstreamCoverage.Covered
-    )]
-    public async Task Family_ids_require_a_voice()
-    {
-        var error = await Assert.ThrowsAsync<AiSdkException>(() =>
-            SpeechModel(SpeechHandler())
-                .GenerateAsync(new DeepgramSpeechRequest(Hello), CancellationToken.None)
-        );
-        Assert.StartsWith(
-            "Deepgram speech model \"aura-2\" requires a `voice` to be set",
-            error.Message,
-            StringComparison.Ordinal
-        );
-    }
-
-    [Fact]
-    [UpstreamTest(
         Speech + "should pass through full voice model IDs",
         Coverage = UpstreamCoverage.Covered
     )]

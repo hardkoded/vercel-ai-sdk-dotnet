@@ -116,11 +116,27 @@ public sealed class DeepgramTranscriptionCapabilities
     public IReadOnlyDictionary<string, ModelCapability> ProviderOptions { get; }
 }
 
+/// <summary>A Deepgram speech voice family. Maps to <c>requestConfig.speech.voiceFamily</c>.</summary>
+public sealed class DeepgramSpeechVoiceFamily
+{
+    internal DeepgramSpeechVoiceFamily(string name, string defaultVoice)
+    {
+        Name = name;
+        DefaultVoice = defaultVoice;
+    }
+
+    /// <summary>The family id: <c>aura</c>, <c>aura-2</c> or <c>flux</c>.</summary>
+    public string Name { get; }
+
+    /// <summary>The English voice used when no voice is set.</summary>
+    public string DefaultVoice { get; }
+}
+
 /// <summary>Request configuration of a Deepgram speech model id. Maps to <c>getDeepgramSpeechModelEntry</c>'s result.</summary>
 public sealed class DeepgramSpeechCapabilities
 {
     internal DeepgramSpeechCapabilities(
-        bool voiceFamily,
+        DeepgramSpeechVoiceFamily? voiceFamily,
         bool flux,
         SpeechCapabilities capabilities,
         IReadOnlyDictionary<string, ModelCapability> providerOptions
@@ -132,8 +148,8 @@ public sealed class DeepgramSpeechCapabilities
         ProviderOptions = providerOptions;
     }
 
-    /// <summary>True for a bare family id (<c>aura</c>, <c>aura-2</c>, <c>flux</c>) that composes the model id from the voice and language.</summary>
-    public bool VoiceFamily { get; }
+    /// <summary>Set for a bare family id (<c>aura</c>, <c>aura-2</c>, <c>flux</c>) that composes the model id from the voice and language; otherwise null.</summary>
+    public DeepgramSpeechVoiceFamily? VoiceFamily { get; }
 
     /// <summary>True for Flux voices (<c>flux-&lt;voice&gt;-&lt;language&gt;</c>), served only by <c>/v2/speak</c>. Aura voices are served only by <c>/v1/speak</c>.</summary>
     public bool Flux { get; }
@@ -150,6 +166,19 @@ public static class DeepgramModelCatalog
 {
     /// <summary>Known speech voice family ids. Maps to <c>deepgramSpeechModelIds</c>.</summary>
     internal static readonly string[] DeepgramSpeechModelIds = ["aura", "aura-2", "flux"];
+
+    // English voices used when no voice is set, by voice family. Maps to `deepgramSpeechDefaultVoices`.
+    private static readonly Dictionary<string, string> DeepgramSpeechDefaultVoices = new(
+        StringComparer.Ordinal
+    )
+    {
+        // The default of Deepgram's API.
+        ["aura"] = "asteria",
+        // The first featured voice, https://developers.deepgram.com/docs/tts-models.
+        ["aura-2"] = "thalia",
+        // The default of Deepgram's CLI.
+        ["flux"] = "alexis",
+    };
 
     /// <summary>Known transcription model ids. Maps to <c>deepgramTranscriptionModelIds</c>.</summary>
     internal static readonly string[] DeepgramTranscriptionModelIds =
@@ -194,13 +223,16 @@ public static class DeepgramModelCatalog
     public static DeepgramSpeechCapabilities GetDeepgramSpeechModelEntry(string modelId)
     {
         modelId ??= string.Empty;
-        var voiceFamily = Array.IndexOf(DeepgramSpeechModelIds, modelId) >= 0;
+        // The listed ids are voice families: the voice and language call options select the upstream model.
+        var voiceFamily = DeepgramSpeechDefaultVoices.TryGetValue(modelId, out var defaultVoice)
+            ? new DeepgramSpeechVoiceFamily(modelId, defaultVoice)
+            : null;
         // Flux TTS voices (`flux-<voice>-<language>`) are served only by /v2/speak; Aura voices only by /v1/speak.
         var flux = modelId == "flux" || modelId.StartsWith("flux-", StringComparison.Ordinal);
         var providerOptions = new Dictionary<string, ModelCapability>(StringComparer.Ordinal);
         foreach (var key in DeepgramProviderOptions.Speech.Keys)
         {
-            providerOptions[key] = voiceFamily
+            providerOptions[key] = voiceFamily is not null
                 ? ModelCapability.Supported
                 : ModelCapability.Unknown;
         }
@@ -209,7 +241,7 @@ public static class DeepgramModelCatalog
         providerOptions["callbackMethod"] = ModelCapability.Unsupported;
         providerOptions["expressivity"] =
             flux ? ModelCapability.Supported
-            : voiceFamily ? ModelCapability.Unsupported
+            : voiceFamily is not null ? ModelCapability.Unsupported
             : ModelCapability.Unknown;
         return new DeepgramSpeechCapabilities(
             voiceFamily,

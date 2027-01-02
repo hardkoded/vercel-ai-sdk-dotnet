@@ -306,6 +306,8 @@ internal static class DeepgramSpeechStream
             familyLength,
             Math.Max(0, upstreamModelId.LastIndexOf('-') - familyLength)
         );
+        // The names a text part can use for the voice of the stream.
+        string[] streamVoiceNames = [streamVoice, family.Value + streamVoice, upstreamModelId];
         var timestamp = provider.Now().UtcDateTime;
 
         // Either token stops the session: the call's token (also fired when the consumer cancels the result) and the token
@@ -319,6 +321,7 @@ internal static class DeepgramSpeechStream
             options,
             flux,
             streamVoice,
+            streamVoiceNames,
             audioFormat,
             timestamp,
             warnings,
@@ -414,6 +417,7 @@ internal static class DeepgramSpeechStream
         private readonly SpeechModelStreamCall _options;
         private readonly bool _flux;
         private readonly string _streamVoice;
+        private readonly string[] _streamVoiceNames;
         private readonly SpeechAudioFormat _audioFormat;
         private readonly DateTime _timestamp;
         private readonly IReadOnlyList<OperationWarning> _warnings;
@@ -441,6 +445,7 @@ internal static class DeepgramSpeechStream
             SpeechModelStreamCall options,
             bool flux,
             string streamVoice,
+            string[] streamVoiceNames,
             SpeechAudioFormat audioFormat,
             DateTime timestamp,
             IReadOnlyList<OperationWarning> warnings,
@@ -452,6 +457,7 @@ internal static class DeepgramSpeechStream
             _options = options;
             _flux = flux;
             _streamVoice = streamVoice;
+            _streamVoiceNames = streamVoiceNames;
             _audioFormat = audioFormat;
             _timestamp = timestamp;
             _warnings = warnings;
@@ -832,7 +838,7 @@ internal static class DeepgramSpeechStream
                     var value = enumerator.Current;
                     next = null;
                     var partVoice = value.Voice?.Trim();
-                    if (partVoice is not null && partVoice != _streamVoice)
+                    if (partVoice is not null && !_streamVoiceNames.Contains(partVoice))
                     {
                         throw new InvalidArgumentException(
                             "text",
