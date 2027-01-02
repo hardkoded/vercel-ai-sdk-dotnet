@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.Json;
 using Vercel.AI.GenerateText;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 using Vercel.AI.Tests.Upstream.Telemetry;
 using static Vercel.AI.Tests.Upstream.GenerateText.StreamText.ToolExecutionApprovalStreamSupport;
 
@@ -441,9 +442,9 @@ public sealed class OptionsOnEndTests
                     new TextEndStreamPart("1"),
                     new CustomStreamPart(
                         "openai.compaction",
-                        JsonDocument
-                            .Parse("{\"openai\":{\"itemId\":\"cmp_123\"}}")
-                            .RootElement.Clone()
+                        JsonStrings
+                            .ParseLiteral("{\"openai\":{\"itemId\":\"cmp_123\"}}")!
+                            .ToElement()
                     ),
                     new FinishStreamPart(
                         FinishReason.Stop,
