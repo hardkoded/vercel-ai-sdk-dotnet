@@ -929,27 +929,17 @@ internal static class Generation
 
             var endEvent = new GenerateTextEndEvent(result);
             var onEnd = options.OnEnd;
-            if (onEnd != null)
-            {
-                try
-                {
-                    await onEnd(endEvent, cancellationToken).ConfigureAwait(false);
-                }
-                catch (Exception) when (!cancellationToken.IsCancellationRequested)
-                {
-                    // Errors in callbacks do not break the generation flow (upstream notify).
-                }
-            }
-
-            if (
-                GenerateTextRestrictedTelemetryDispatcher
-                    .CreateRestrictedTelemetryDispatcher(options)
-                    .OnEnd is
-                { } telemetryOnEnd
-            )
-            {
-                await telemetryOnEnd(endEvent, cancellationToken).ConfigureAwait(false);
-            }
+            var telemetryOnEnd = GenerateTextRestrictedTelemetryDispatcher
+                .CreateRestrictedTelemetryDispatcher(options)
+                .OnEnd;
+            await NotifyAsync(
+                    cancellationToken,
+                    onEnd == null ? null : () => onEnd(endEvent, cancellationToken),
+                    telemetryOnEnd == null
+                        ? null
+                        : () => telemetryOnEnd(endEvent, cancellationToken)
+                )
+                .ConfigureAwait(false);
 
             if (outputError != null)
             {
@@ -4793,6 +4783,25 @@ internal static class Generation
             await callback().ConfigureAwait(false);
         }
         catch (Exception) when (!cancellationToken.IsCancellationRequested) { }
+    }
+
+    // Maps to upstream notify with several callbacks: each one starts before any is awaited, so a slow or canceled callback does
+    // not delay or skip the next one. A null callback is skipped.
+    internal static Task NotifyAsync(
+        CancellationToken cancellationToken,
+        params Func<Task>?[] callbacks
+    )
+    {
+        var tasks = new List<Task>(callbacks.Length);
+        foreach (var callback in callbacks)
+        {
+            if (callback != null)
+            {
+                tasks.Add(NotifyAsync(callback, cancellationToken));
+            }
+        }
+
+        return Task.WhenAll(tasks);
     }
 
     private static IReadOnlyList<LanguageModelTool>? SelectTools(
