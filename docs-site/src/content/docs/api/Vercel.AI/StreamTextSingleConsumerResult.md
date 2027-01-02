@@ -24,7 +24,7 @@ Choose one stream projection. A second one throws.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6268)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6395)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Finish reason. Completes when the stream finishes. Maps to `finishReason`.
 
 **Value:** [Task&lt;FinishReason&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6281)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6408)
 
 <a id="Vercel_AI_StreamTextSingleConsumerResult_RawFinishReason_"></a>
 <a id="Vercel_AI_StreamTextSingleConsumerResult_RawFinishReason"></a>
@@ -60,7 +60,7 @@ The finish reason as the provider reported it. Completes when the stream finishe
 
 **Value:** [Task&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6284)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6411)
 
 <a id="Vercel_AI_StreamTextSingleConsumerResult_StoppedBy_"></a>
 <a id="Vercel_AI_StreamTextSingleConsumerResult_StoppedBy"></a>
@@ -77,7 +77,7 @@ Why the stream stopped its tool loop. Completes when the stream finishes. Maps t
 
 **Value:** [Task&lt;StoppedBy?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6287)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6414)
 
 <a id="Vercel_AI_StreamTextSingleConsumerResult_Usage_"></a>
 <a id="Vercel_AI_StreamTextSingleConsumerResult_Usage"></a>
@@ -94,7 +94,7 @@ Total usage. Completes when the stream finishes. Maps to `totalUsage` and `usage
 
 **Value:** [Task&lt;LanguageModelUsage&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6278)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6405)
 
 ## Methods
 
@@ -119,7 +119,7 @@ Consumes the stream without processing the parts. Maps to `consumeStream`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6290)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6417)
 
 <a id="Vercel_AI_StreamTextSingleConsumerResult_ElementStream_"></a>
 <a id="Vercel_AI_StreamTextSingleConsumerResult_ElementStream_System_Threading_CancellationToken_"></a>
@@ -143,7 +143,7 @@ throws [UnsupportedFunctionalityException](/api/Vercel.AI.Operations/Unsupported
 
 **Returns:** [IAsyncEnumerable&lt;JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6401)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6528)
 
 <a id="Vercel_AI_StreamTextSingleConsumerResult_PartialOutputStream_"></a>
 <a id="Vercel_AI_StreamTextSingleConsumerResult_PartialOutputStream_System_Threading_CancellationToken_"></a>
@@ -167,7 +167,7 @@ The partial structured output. It requires an explicit output specification, oth
 
 **Returns:** [IAsyncEnumerable&lt;JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6390)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6517)
 
 <a id="Vercel_AI_StreamTextSingleConsumerResult_PipeTextStreamToResponseAsync_"></a>
 <a id="Vercel_AI_StreamTextSingleConsumerResult_PipeTextStreamToResponseAsync_Vercel_AI_Util_ServerResponse_System_Nullable_System_Int32__System_String_Vercel_AI_Util_HeaderCollection_System_Threading_CancellationToken_"></a>
@@ -194,7 +194,7 @@ Pipes the text deltas to `response`. Maps to `pipeTextStreamToResponse`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6357)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6484)
 
 <a id="Vercel_AI_StreamTextSingleConsumerResult_PipeUIMessageStreamToResponseAsync_"></a>
 <a id="Vercel_AI_StreamTextSingleConsumerResult_PipeUIMessageStreamToResponseAsync_Vercel_AI_Util_ServerResponse_System_Nullable_System_Int32__System_String_Vercel_AI_Util_HeaderCollection_System_Nullable_System_Int32__System_Func_System_Exception_System_String__System_Nullable_System_Boolean__System_Threading_CancellationToken_System_Boolean_"></a>
@@ -225,7 +225,7 @@ Pipes the UI message stream to `response`. Maps to `pipeUIMessageStreamToRespons
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6330)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6457)
 
 <a id="Vercel_AI_StreamTextSingleConsumerResult_Stream_"></a>
 <a id="Vercel_AI_StreamTextSingleConsumerResult_Stream_System_Threading_CancellationToken_"></a>
@@ -248,7 +248,7 @@ Every stream part. Maps to `stream`.
 
 **Returns:** [IAsyncEnumerable&lt;TextStreamPart&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6381)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6508)
 
 <a id="Vercel_AI_StreamTextSingleConsumerResult_TextStream_"></a>
 <a id="Vercel_AI_StreamTextSingleConsumerResult_TextStream_System_Threading_CancellationToken_"></a>
@@ -271,7 +271,7 @@ Text deltas only. Maps to `textStream`.
 
 **Returns:** [IAsyncEnumerable&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6375)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6502)
 
 <a id="Vercel_AI_StreamTextSingleConsumerResult_ToTextStreamResponse_"></a>
 <a id="Vercel_AI_StreamTextSingleConsumerResult_ToTextStreamResponse_System_Nullable_System_Int32__System_String_Vercel_AI_Util_HeaderCollection_System_Threading_CancellationToken_"></a>
@@ -297,7 +297,7 @@ Builds a `text/plain` response of the text deltas. Maps to `toTextStreamResponse
 
 **Returns:** [TextStreamResponse](/api/Vercel.AI.Util/TextStreamResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6318)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6445)
 
 <a id="Vercel_AI_StreamTextSingleConsumerResult_ToUIMessageStream_"></a>
 <a id="Vercel_AI_StreamTextSingleConsumerResult_ToUIMessageStream_Vercel_AI_AspNetCore_UIMessageStreamOptions_System_Threading_CancellationToken_"></a>
@@ -321,7 +321,7 @@ Converts the stream parts into UI message chunks. Maps to `toUIMessageStream`.
 
 **Returns:** [IAsyncEnumerable&lt;JsonObject&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6297)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6424)
 
 <a id="Vercel_AI_StreamTextSingleConsumerResult_ToUIMessageStreamResult_"></a>
 <a id="Vercel_AI_StreamTextSingleConsumerResult_ToUIMessageStreamResult_System_Nullable_System_Int32__System_Func_System_Exception_System_String__System_Nullable_System_Boolean__System_Boolean_"></a>
@@ -347,4 +347,4 @@ Returns a `text/event-stream` result of the UI message stream. Maps to `toUIMess
 
 **Returns:** [IResult](https://learn.microsoft.com/dotnet/api/microsoft.aspnetcore.http.iresult)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6306)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6433)

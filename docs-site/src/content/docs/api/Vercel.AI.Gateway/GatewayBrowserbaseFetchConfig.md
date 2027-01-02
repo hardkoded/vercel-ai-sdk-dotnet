@@ -23,7 +23,7 @@ Configuration of the Gateway Browserbase Fetch tool. Maps to `BrowserbaseFetchCo
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseFetch.cs#L86)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseFetch.cs#L88)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Whether to bypass TLS certificate verification. The Gateway default is false. Ma
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseFetch.cs#L92)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseFetch.cs#L94)
 
 <a id="Vercel_AI_Gateway_GatewayBrowserbaseFetchConfig_AllowRedirects_"></a>
 <a id="Vercel_AI_Gateway_GatewayBrowserbaseFetchConfig_AllowRedirects"></a>
@@ -59,7 +59,7 @@ Whether to follow HTTP redirects. The Gateway default is false. Maps to `allowRe
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseFetch.cs#L89)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseFetch.cs#L91)
 
 <a id="Vercel_AI_Gateway_GatewayBrowserbaseFetchConfig_Format_"></a>
 <a id="Vercel_AI_Gateway_GatewayBrowserbaseFetchConfig_Format"></a>
@@ -76,7 +76,7 @@ Output format: `raw`, `markdown` or `json`. The Gateway default is `raw`. Maps t
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseFetch.cs#L98)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseFetch.cs#L100)
 
 <a id="Vercel_AI_Gateway_GatewayBrowserbaseFetchConfig_Proxies_"></a>
 <a id="Vercel_AI_Gateway_GatewayBrowserbaseFetchConfig_Proxies"></a>
@@ -93,7 +93,7 @@ Whether to route the request through Browserbase proxies. The Gateway default is
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseFetch.cs#L95)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseFetch.cs#L97)
 
 <a id="Vercel_AI_Gateway_GatewayBrowserbaseFetchConfig_Schema_"></a>
 <a id="Vercel_AI_Gateway_GatewayBrowserbaseFetchConfig_Schema"></a>
@@ -110,4 +110,4 @@ JSON Schema for the extracted content. Only used when [Format](#Vercel_AI_Gatewa
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseFetch.cs#L101)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayBrowserbaseFetch.cs#L103)

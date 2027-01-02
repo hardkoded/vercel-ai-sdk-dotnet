@@ -27,7 +27,7 @@ Passes every operation through. Override what the middleware changes.
 
 **Derived:** [AddToolInputExamplesMiddleware](/api/Vercel.AI/AddToolInputExamplesMiddleware/), [DefaultInstructionsMiddleware](/api/Vercel.AI/DefaultInstructionsMiddleware/), [DefaultSettingsMiddleware](/api/Vercel.AI/DefaultSettingsMiddleware/), [ExtractJsonMiddleware](/api/Vercel.AI/ExtractJsonMiddleware/), [ExtractReasoningMiddleware](/api/Vercel.AI/ExtractReasoningMiddleware/), [SimulateStreamingMiddleware](/api/Vercel.AI/SimulateStreamingMiddleware/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L93)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L94)
 
 ## Methods
 
@@ -52,7 +52,7 @@ Overrides the model id. Null keeps the model's. Maps to `overrideModelId`.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L119)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L120)
 
 <a id="Vercel_AI_LanguageModelMiddleware_OverrideProvider_"></a>
 <a id="Vercel_AI_LanguageModelMiddleware_OverrideProvider_Vercel_AI_Provider_ILanguageModel_"></a>
@@ -75,7 +75,7 @@ Overrides the provider id. Null keeps the model's. Maps to `overrideProvider`.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L116)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L117)
 
 <a id="Vercel_AI_LanguageModelMiddleware_OverrideSupportedUrls_"></a>
 <a id="Vercel_AI_LanguageModelMiddleware_OverrideSupportedUrls_Vercel_AI_Provider_ILanguageModel_"></a>
@@ -98,7 +98,7 @@ Overrides the supported URLs. Null keeps the model's. Maps to `overrideSupported
 
 **Returns:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L122)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L123)
 
 <a id="Vercel_AI_LanguageModelMiddleware_TransformParamsAsync_"></a>
 <a id="Vercel_AI_LanguageModelMiddleware_TransformParamsAsync_Vercel_AI_Provider_LanguageModelCallOptions_Vercel_AI_LanguageModelCallType_Vercel_AI_Provider_ILanguageModel_System_Threading_CancellationToken_"></a>
@@ -124,7 +124,7 @@ Transforms the call options before the call. Maps to `transformParams`.
 
 **Returns:** [Task&lt;LanguageModelCallOptions&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L96)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L97)
 
 <a id="Vercel_AI_LanguageModelMiddleware_WrapGenerateAsync_"></a>
 <a id="Vercel_AI_LanguageModelMiddleware_WrapGenerateAsync_Vercel_AI_LanguageModelWrapContext_System_Threading_CancellationToken_"></a>
@@ -148,7 +148,7 @@ Wraps a generate call. Maps to `wrapGenerate`.
 
 **Returns:** [Task&lt;LanguageModelGenerateResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L104)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L105)
 
 <a id="Vercel_AI_LanguageModelMiddleware_WrapStreamAsync_"></a>
 <a id="Vercel_AI_LanguageModelMiddleware_WrapStreamAsync_Vercel_AI_LanguageModelWrapContext_System_Threading_CancellationToken_"></a>
@@ -172,4 +172,4 @@ Wraps a stream call. Maps to `wrapStream`.
 
 **Returns:** [Task&lt;LanguageModelStreamResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L110)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L111)

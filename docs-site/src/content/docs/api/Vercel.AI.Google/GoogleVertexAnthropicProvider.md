@@ -15,16 +15,16 @@ Namespace: [Vercel.AI.Google](/api/Vercel.AI.Google/)
 
 
 ```csharp
-public sealed class GoogleVertexAnthropicProvider : AnthropicProvider, ISkillStoreProvider, IBatchProvider, IDecisionProvider, IExtractionProvider
+public sealed class GoogleVertexAnthropicProvider : AnthropicMessagesProvider, IFileStoreProvider, ISkillStoreProvider, IBatchProvider, IDecisionProvider, IExtractionProvider
 ```
 
 
 Anthropic on Vertex. Sends the Anthropic Messages body to `rawPredict` with `anthropic_version` in the body.
 Vertex does not accept URL sources or strict tools. Native output is opt-in.
 
-**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/) → [AnthropicProvider](/api/Vercel.AI.Anthropic/AnthropicProvider/)
+**Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/) → [AnthropicMessagesProvider](/api/Vercel.AI.Anthropic/AnthropicMessagesProvider/)
 
-**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/), [IBatchProvider](/api/Vercel.AI.Operations/IBatchProvider/), [IDecisionProvider](/api/Vercel.AI.Operations/IDecisionProvider/), [IExtractionProvider](/api/Vercel.AI.Operations/IExtractionProvider/)
+**Implements:** [IFileStoreProvider](/api/Vercel.AI.Operations/IFileStoreProvider/), [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/), [IBatchProvider](/api/Vercel.AI.Operations/IBatchProvider/), [IDecisionProvider](/api/Vercel.AI.Operations/IDecisionProvider/), [IExtractionProvider](/api/Vercel.AI.Operations/IExtractionProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L142)
 
@@ -138,7 +138,7 @@ URL patterns that models of this provider accept for images and PDFs.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L211)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L205)
 
 <a id="Vercel_AI_Google_GoogleVertexAnthropicProvider_SupportsNativeStructuredOutput_"></a>
 <a id="Vercel_AI_Google_GoogleVertexAnthropicProvider_SupportsNativeStructuredOutput"></a>
@@ -155,7 +155,7 @@ False when the host does not accept the native output format. Structured output 
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L196)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L190)
 
 <a id="Vercel_AI_Google_GoogleVertexAnthropicProvider_SupportsStrictTools_"></a>
 <a id="Vercel_AI_Google_GoogleVertexAnthropicProvider_SupportsStrictTools"></a>
@@ -172,7 +172,7 @@ False when the host does not accept `strict` on tool definitions.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L208)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L202)
 
 <a id="Vercel_AI_Google_GoogleVertexAnthropicProvider_Tools_"></a>
 <a id="Vercel_AI_Google_GoogleVertexAnthropicProvider_Tools"></a>
@@ -215,7 +215,7 @@ Creates a provider. Pass a handler from tests.
 
 **Returns:** [GoogleVertexAnthropicProvider](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L214)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L208)
 
 <a id="Vercel_AI_Google_GoogleVertexAnthropicProvider_CreateHeadersAsync_"></a>
 <a id="Vercel_AI_Google_GoogleVertexAnthropicProvider_CreateHeadersAsync_System_Collections_Generic_IReadOnlyList_System_String__System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_String_System_Threading_CancellationToken_"></a>
@@ -241,7 +241,7 @@ Generated bearer token, then configured headers, call headers, and beta flags.
 
 **Returns:** [Task&lt;Dictionary&lt;string, string&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L311)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L305)
 
 <a id="Vercel_AI_Google_GoogleVertexAnthropicProvider_EmbeddingModel_"></a>
 <a id="Vercel_AI_Google_GoogleVertexAnthropicProvider_EmbeddingModel_System_String_"></a>
@@ -264,7 +264,7 @@ Embedding models are not available on this provider.
 
 **Returns:** [IEmbeddingModel](/api/Vercel.AI.Provider/IEmbeddingModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L360)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L354)
 
 <a id="Vercel_AI_Google_GoogleVertexAnthropicProvider_PredictUrl_"></a>
 <a id="Vercel_AI_Google_GoogleVertexAnthropicProvider_PredictUrl_System_String_System_Boolean_"></a>
@@ -288,7 +288,7 @@ public string PredictUrl(string modelId, bool streaming)
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L226)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L220)
 
 <a id="Vercel_AI_Google_GoogleVertexAnthropicProvider_RequestUri_"></a>
 <a id="Vercel_AI_Google_GoogleVertexAnthropicProvider_RequestUri_System_String_System_Boolean_"></a>
@@ -301,7 +301,7 @@ protected override Uri RequestUri(string modelId, bool streaming)
 ```
 
 
-URL for one model call. Defaults to [MessagesUri()](/api/Vercel.AI.Anthropic/AnthropicProvider/#Vercel_AI_Anthropic_AnthropicProvider_MessagesUri).
+URL for one model call. Defaults to [MessagesUri()](/api/Vercel.AI.Anthropic/AnthropicMessagesProvider/#Vercel_AI_Anthropic_AnthropicMessagesProvider_MessagesUri).
 
 **Parameters**
 
@@ -312,24 +312,7 @@ URL for one model call. Defaults to [MessagesUri()](/api/Vercel.AI.Anthropic/Ant
 
 **Returns:** [Uri](https://learn.microsoft.com/dotnet/api/system.uri)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L368)
-
-<a id="Vercel_AI_Google_GoogleVertexAnthropicProvider_SkillStore_"></a>
-<a id="Vercel_AI_Google_GoogleVertexAnthropicProvider_SkillStore"></a>
-
-### SkillStore()
-
-
-```csharp
-public override ISkillStore? SkillStore()
-```
-
-
-Returns null: Vertex has no Skills API.
-
-**Returns:** [ISkillStore](/api/Vercel.AI.Operations/ISkillStore/)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L190)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L362)
 
 <a id="Vercel_AI_Google_GoogleVertexAnthropicProvider_SupportsNativeStructuredOutputFor_"></a>
 <a id="Vercel_AI_Google_GoogleVertexAnthropicProvider_SupportsNativeStructuredOutputFor_System_String_"></a>
@@ -342,7 +325,7 @@ protected override bool SupportsNativeStructuredOutputFor(string modelId)
 ```
 
 
-Per-model form of [SupportsNativeStructuredOutput](/api/Vercel.AI.Anthropic/AnthropicProvider/#Vercel_AI_Anthropic_AnthropicProvider_SupportsNativeStructuredOutput). Hosts that decide by model id override it.
+Per-model form of [SupportsNativeStructuredOutput](/api/Vercel.AI.Anthropic/AnthropicMessagesProvider/#Vercel_AI_Anthropic_AnthropicMessagesProvider_SupportsNativeStructuredOutput). Hosts that decide by model id override it.
 
 **Parameters**
 
@@ -352,7 +335,7 @@ Per-model form of [SupportsNativeStructuredOutput](/api/Vercel.AI.Anthropic/Anth
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L201)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L195)
 
 <a id="Vercel_AI_Google_GoogleVertexAnthropicProvider_TransformBody_"></a>
 <a id="Vercel_AI_Google_GoogleVertexAnthropicProvider_TransformBody_System_Text_Json_Nodes_JsonObject_"></a>
@@ -375,7 +358,7 @@ Removes `model` and sets `anthropic_version`.
 
 **Returns:** [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L236)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L230)
 
 <a id="Vercel_AI_Google_GoogleVertexAnthropicProvider_TransformHeaders_"></a>
 <a id="Vercel_AI_Google_GoogleVertexAnthropicProvider_TransformHeaders_System_Collections_Generic_Dictionary_System_String_System_String__System_Collections_Generic_IReadOnlyDictionary_System_String_System_Text_Json_JsonElement__"></a>
@@ -399,4 +382,4 @@ Sends `providerOptions.vertex.labels` as the `x-vertex-ai-labels` header. An exp
 
 **Returns:** [Dictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.dictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L245)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L239)

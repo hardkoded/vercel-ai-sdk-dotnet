@@ -37,13 +37,13 @@ separately. Every field is optional; the whole usage is omitted when nothing is 
 
 
 ```csharp
-public int? CachedInputAudioTokens { get; set; }
+public double? CachedInputAudioTokens { get; set; }
 ```
 
 
 Cached portion of the input audio tokens.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Usage.cs#L40)
 
@@ -54,13 +54,13 @@ Cached portion of the input audio tokens.
 
 
 ```csharp
-public int? CachedInputTextTokens { get; set; }
+public double? CachedInputTextTokens { get; set; }
 ```
 
 
 Cached portion of the input text tokens.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Usage.cs#L37)
 
@@ -71,13 +71,13 @@ Cached portion of the input text tokens.
 
 
 ```csharp
-public int? CachedInputTokens { get; set; }
+public double? CachedInputTokens { get; set; }
 ```
 
 
 Cached portion of gross input tokens, when the provider reports a total.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Usage.cs#L22)
 
@@ -88,13 +88,13 @@ Cached portion of gross input tokens, when the provider reports a total.
 
 
 ```csharp
-public int? InputAudioTokens { get; set; }
+public double? InputAudioTokens { get; set; }
 ```
 
 
 Input audio tokens (includes any cached audio tokens).
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Usage.cs#L28)
 
@@ -105,13 +105,13 @@ Input audio tokens (includes any cached audio tokens).
 
 
 ```csharp
-public int? InputTextTokens { get; set; }
+public double? InputTextTokens { get; set; }
 ```
 
 
 Input text tokens (includes any cached text tokens).
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Usage.cs#L25)
 
@@ -122,13 +122,13 @@ Input text tokens (includes any cached text tokens).
 
 
 ```csharp
-public int? InputTokens { get; set; }
+public double? InputTokens { get; set; }
 ```
 
 
 Gross input tokens across all reported modalities; includes cached tokens.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Usage.cs#L16)
 
@@ -139,13 +139,13 @@ Gross input tokens across all reported modalities; includes cached tokens.
 
 
 ```csharp
-public int? OutputAudioTokens { get; set; }
+public double? OutputAudioTokens { get; set; }
 ```
 
 
 Output audio tokens.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Usage.cs#L34)
 
@@ -156,13 +156,13 @@ Output audio tokens.
 
 
 ```csharp
-public int? OutputTextTokens { get; set; }
+public double? OutputTextTokens { get; set; }
 ```
 
 
 Output text tokens.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Usage.cs#L31)
 
@@ -173,13 +173,13 @@ Output text tokens.
 
 
 ```csharp
-public int? OutputTokens { get; set; }
+public double? OutputTokens { get; set; }
 ```
 
 
 Gross output tokens across all reported modalities.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/RealtimeModelV4Usage.cs#L19)
 

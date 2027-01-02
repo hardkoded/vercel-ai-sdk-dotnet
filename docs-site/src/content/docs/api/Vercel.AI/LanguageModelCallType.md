@@ -21,7 +21,7 @@ public enum LanguageModelCallType
 
 Whether a call is a generate or a stream call. Maps to the `type` argument of `transformParams`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L16)
 
 ## Fields
 
@@ -39,7 +39,7 @@ A `doGenerate` call.
 
 **Value:** [LanguageModelCallType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L19)
 
 <a id="Vercel_AI_LanguageModelCallType_Stream"></a>
 
@@ -55,4 +55,4 @@ A `doStream` call.
 
 **Value:** [LanguageModelCallType](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L22)

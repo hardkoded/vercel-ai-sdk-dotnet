@@ -23,7 +23,7 @@ Arguments for a native URL transcription `doGenerateFromUrl`. Carries no audio b
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L100)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L102)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a call.
 | `headers` | [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
 | `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L103)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L105)
 
 ## Properties
 
@@ -68,7 +68,7 @@ HTTP(S) URL the provider fetches itself.
 
 **Value:** [Uri](https://learn.microsoft.com/dotnet/api/system.uri)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L118)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L120)
 
 <a id="Vercel_AI_Operations_TranscriptionModelUrlCall_CancellationToken_"></a>
 <a id="Vercel_AI_Operations_TranscriptionModelUrlCall_CancellationToken"></a>
@@ -85,7 +85,7 @@ Cancellation token.
 
 **Value:** [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L132)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L134)
 
 <a id="Vercel_AI_Operations_TranscriptionModelUrlCall_Headers_"></a>
 <a id="Vercel_AI_Operations_TranscriptionModelUrlCall_Headers"></a>
@@ -102,7 +102,7 @@ Headers including the user-agent suffix. They are for the provider API and are n
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L129)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L131)
 
 <a id="Vercel_AI_Operations_TranscriptionModelUrlCall_ProviderOptions_"></a>
 <a id="Vercel_AI_Operations_TranscriptionModelUrlCall_ProviderOptions"></a>
@@ -119,7 +119,7 @@ Provider options.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L124)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L126)
 
 <a id="Vercel_AI_Operations_TranscriptionModelUrlCall_TimestampGranularities_"></a>
 <a id="Vercel_AI_Operations_TranscriptionModelUrlCall_TimestampGranularities"></a>
@@ -136,4 +136,4 @@ Timing granularities the caller asks for. Maps to `timestampGranularities`.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L121)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L123)

@@ -46,7 +46,7 @@ public void Close()
 
 Closes the stream.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L100)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L102)
 
 <a id="Vercel_AI_Util_ReadableStreamController_1_Enqueue_"></a>
 <a id="Vercel_AI_Util_ReadableStreamController_1_Enqueue__0_"></a>
@@ -67,7 +67,7 @@ Queues `chunk` for the next reader.
 | --- | --- | --- |
 | `chunk` | `T` |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L94)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L96)
 
 <a id="Vercel_AI_Util_ReadableStreamController_1_Error_"></a>
 <a id="Vercel_AI_Util_ReadableStreamController_1_Error_System_Object_"></a>
@@ -80,7 +80,7 @@ public void Error(object? reason)
 ```
 
 
-Fails the stream. `reason` may be `null`.
+Fails the stream and discards the chunks that are still queued. `reason` may be `null`.
 
 **Parameters**
 
@@ -88,4 +88,4 @@ Fails the stream. `reason` may be `null`.
 | --- | --- | --- |
 | `reason` | [object](https://learn.microsoft.com/dotnet/api/system.object) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L106)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L110)

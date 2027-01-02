@@ -233,7 +233,7 @@ public sealed class OpenAIProvider
     }
 
     /// <inheritdoc />
-    public override IFileStore FileStore()
+    public override Operations.IFileStore FileStore()
     {
         return new OpenAIFileStore(this);
     }

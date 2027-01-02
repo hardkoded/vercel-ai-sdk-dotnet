@@ -75,8 +75,10 @@ public sealed class UploadFileTests
             "assistants",
             null
         );
-        Assert.Equal("file-xyz789", result.ProviderReference.Id);
-        Assert.Equal("openai", result.ProviderReference.Provider);
+        Assert.Equal(
+            new Dictionary<string, string> { ["openai"] = "file-xyz789" },
+            result.ProviderReference
+        );
     }
 
     [Fact]
@@ -199,8 +201,10 @@ public sealed class UploadFileTests
             ),
             CancellationToken.None
         );
-        Assert.Equal("file-abc123", result.ProviderReference.Id);
-        Assert.Equal("openai", result.ProviderReference.Provider);
+        Assert.Equal(
+            new Dictionary<string, string> { ["openai"] = "file-abc123" },
+            result.ProviderReference
+        );
         Assert.Equal(
             "hello world",
             Encoding.UTF8.GetString(Assert.Single(capture.Parts, part => part.Name == "file").Data)

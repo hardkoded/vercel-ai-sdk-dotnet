@@ -203,21 +203,37 @@ public const string ElevenlabsScribeV2Realtime = "elevenlabs/scribe-v2-realtime"
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L42)
 
-<a id="Vercel_AI_Gateway_GatewayTranscriptionModelId_FishAudioTranscribe1"></a>
+<a id="Vercel_AI_Gateway_GatewayTranscriptionModelId_ElevenlabsScribeV3"></a>
 
-### FishAudioTranscribe1
+### ElevenlabsScribeV3
 
 
 ```csharp
-public const string FishAudioTranscribe1 = "fish-audio/transcribe-1"
+public const string ElevenlabsScribeV3 = "elevenlabs/scribe-v3"
 ```
 
 
-`fish-audio/transcribe-1`.
+`elevenlabs/scribe-v3`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L45)
+
+<a id="Vercel_AI_Gateway_GatewayTranscriptionModelId_ElevenlabsScribeV3Live"></a>
+
+### ElevenlabsScribeV3Live
+
+
+```csharp
+public const string ElevenlabsScribeV3Live = "elevenlabs/scribe-v3-live"
+```
+
+
+`elevenlabs/scribe-v3-live`.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L48)
 
 <a id="Vercel_AI_Gateway_GatewayTranscriptionModelId_FishAudioTranscribe2Pro"></a>
 
@@ -233,7 +249,7 @@ public const string FishAudioTranscribe2Pro = "fish-audio/transcribe-2-pro"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L48)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L51)
 
 <a id="Vercel_AI_Gateway_GatewayTranscriptionModelId_GoogleGemini35Transcribe"></a>
 
@@ -249,7 +265,7 @@ public const string GoogleGemini35Transcribe = "google/gemini-3.5-transcribe"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L54)
 
 <a id="Vercel_AI_Gateway_GatewayTranscriptionModelId_GoogleGemini35TranscribeLive"></a>
 
@@ -265,7 +281,7 @@ public const string GoogleGemini35TranscribeLive = "google/gemini-3.5-transcribe
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L54)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L57)
 
 <a id="Vercel_AI_Gateway_GatewayTranscriptionModelId_GoogleGeminiTranscribe1"></a>
 
@@ -281,7 +297,7 @@ public const string GoogleGeminiTranscribe1 = "google/gemini-transcribe-1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L57)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L60)
 
 <a id="Vercel_AI_Gateway_GatewayTranscriptionModelId_GoogleGeminiTranscribeLive1"></a>
 
@@ -297,7 +313,7 @@ public const string GoogleGeminiTranscribeLive1 = "google/gemini-transcribe-live
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L63)
 
 <a id="Vercel_AI_Gateway_GatewayTranscriptionModelId_InworldInworldStt1"></a>
 
@@ -313,7 +329,7 @@ public const string InworldInworldStt1 = "inworld/inworld-stt-1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L66)
 
 <a id="Vercel_AI_Gateway_GatewayTranscriptionModelId_InworldInworldStt15"></a>
 
@@ -329,7 +345,7 @@ public const string InworldInworldStt15 = "inworld/inworld-stt-1.5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L69)
 
 <a id="Vercel_AI_Gateway_GatewayTranscriptionModelId_MicrosoftMaiTranscribe2"></a>
 
@@ -345,7 +361,7 @@ public const string MicrosoftMaiTranscribe2 = "microsoft/mai-transcribe-2"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L72)
 
 <a id="Vercel_AI_Gateway_GatewayTranscriptionModelId_MicrosoftMaiTranscribe25"></a>
 
@@ -361,7 +377,7 @@ public const string MicrosoftMaiTranscribe25 = "microsoft/mai-transcribe-2.5"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L78)
 
 <a id="Vercel_AI_Gateway_GatewayTranscriptionModelId_MicrosoftMaiTranscribe2Streaming"></a>
 
@@ -377,7 +393,7 @@ public const string MicrosoftMaiTranscribe2Streaming = "microsoft/mai-transcribe
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L75)
 
 <a id="Vercel_AI_Gateway_GatewayTranscriptionModelId_MistralVoxtralMiniTranscribe3"></a>
 
@@ -393,7 +409,7 @@ public const string MistralVoxtralMiniTranscribe3 = "mistral/voxtral-mini-transc
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L81)
 
 <a id="Vercel_AI_Gateway_GatewayTranscriptionModelId_MistralVoxtralMiniTranscribe31"></a>
 
@@ -409,7 +425,7 @@ public const string MistralVoxtralMiniTranscribe31 = "mistral/voxtral-mini-trans
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L81)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L84)
 
 <a id="Vercel_AI_Gateway_GatewayTranscriptionModelId_MistralVoxtralMiniTranscribeRealtime31"></a>
 
@@ -425,7 +441,7 @@ public const string MistralVoxtralMiniTranscribeRealtime31 = "mistral/voxtral-mi
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L84)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L87)
 
 <a id="Vercel_AI_Gateway_GatewayTranscriptionModelId_MistralVoxtralSmallTranscribe3"></a>
 
@@ -441,7 +457,7 @@ public const string MistralVoxtralSmallTranscribe3 = "mistral/voxtral-small-tran
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L88)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L91)
 
 <a id="Vercel_AI_Gateway_GatewayTranscriptionModelId_MistralVoxtralSmallTranscribe31"></a>
 
@@ -457,7 +473,7 @@ public const string MistralVoxtralSmallTranscribe31 = "mistral/voxtral-small-tra
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L91)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L94)
 
 <a id="Vercel_AI_Gateway_GatewayTranscriptionModelId_OpenaiGpt4oMiniTranscribe"></a>
 
@@ -473,7 +489,7 @@ public const string OpenaiGpt4oMiniTranscribe = "openai/gpt-4o-mini-transcribe"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L94)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L97)
 
 <a id="Vercel_AI_Gateway_GatewayTranscriptionModelId_OpenaiGpt4oTranscribe"></a>
 
@@ -489,7 +505,7 @@ public const string OpenaiGpt4oTranscribe = "openai/gpt-4o-transcribe"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L97)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L100)
 
 <a id="Vercel_AI_Gateway_GatewayTranscriptionModelId_OpenaiGptLiveTranscribe"></a>
 
@@ -505,7 +521,7 @@ public const string OpenaiGptLiveTranscribe = "openai/gpt-live-transcribe"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L100)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L103)
 
 <a id="Vercel_AI_Gateway_GatewayTranscriptionModelId_OpenaiGptRealtimeWhisper"></a>
 
@@ -521,7 +537,7 @@ public const string OpenaiGptRealtimeWhisper = "openai/gpt-realtime-whisper"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L103)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L106)
 
 <a id="Vercel_AI_Gateway_GatewayTranscriptionModelId_OpenaiGptTranscribe"></a>
 
@@ -537,7 +553,7 @@ public const string OpenaiGptTranscribe = "openai/gpt-transcribe"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L106)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L109)
 
 <a id="Vercel_AI_Gateway_GatewayTranscriptionModelId_OpenaiWhisper1"></a>
 
@@ -553,7 +569,7 @@ public const string OpenaiWhisper1 = "openai/whisper-1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L109)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L112)
 
 <a id="Vercel_AI_Gateway_GatewayTranscriptionModelId_SpacexaiGrokStt"></a>
 
@@ -569,4 +585,4 @@ public const string SpacexaiGrokStt = "spacexai/grok-stt"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L112)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTranscriptionModelSettings.cs#L115)

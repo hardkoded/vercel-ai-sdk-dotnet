@@ -34,13 +34,13 @@ The billed units of a Cohere chat call. Maps to `CohereBilledUnits`.
 
 
 ```csharp
-public int? Classifications { get; init; }
+public double? Classifications { get; init; }
 ```
 
 
 Billed classifications.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereChatProviderMetadata.cs#L89)
 
@@ -51,13 +51,13 @@ Billed classifications.
 
 
 ```csharp
-public int? InputTokens { get; init; }
+public double? InputTokens { get; init; }
 ```
 
 
 Billed input tokens.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereChatProviderMetadata.cs#L80)
 
@@ -68,13 +68,13 @@ Billed input tokens.
 
 
 ```csharp
-public int? OutputTokens { get; init; }
+public double? OutputTokens { get; init; }
 ```
 
 
 Billed output tokens.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereChatProviderMetadata.cs#L83)
 
@@ -85,12 +85,12 @@ Billed output tokens.
 
 
 ```csharp
-public int? SearchUnits { get; init; }
+public double? SearchUnits { get; init; }
 ```
 
 
 Billed search units.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Cohere/CohereChatProviderMetadata.cs#L86)

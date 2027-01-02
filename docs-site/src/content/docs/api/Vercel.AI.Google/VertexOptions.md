@@ -61,7 +61,7 @@ so the raw transport is a separate option.
 
 **Value:** [DownloadFetch](/api/Vercel.AI.Util/DownloadFetch/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L270)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L276)
 
 <a id="Vercel_AI_Google_VertexOptions_GenerateAuthToken_"></a>
 <a id="Vercel_AI_Google_VertexOptions_GenerateAuthToken"></a>
@@ -98,6 +98,24 @@ Authentication options for Application Default Credentials. Used only by
 **Value:** [GoogleAuthOptions](/api/Vercel.AI.Google/GoogleAuthOptions/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L260)
+
+<a id="Vercel_AI_Google_VertexOptions_GoogleCredentials_"></a>
+<a id="Vercel_AI_Google_VertexOptions_GoogleCredentials"></a>
+
+### GoogleCredentials
+
+
+```csharp
+public GoogleCredentials? GoogleCredentials { get; set; }
+```
+
+
+The service account that [GoogleVertexEdge](/api/Vercel.AI.Google/GoogleVertexEdge/) signs in with. When null, it is read from the environment.
+Maps to `googleCredentials`.
+
+**Value:** [GoogleCredentials](/api/Vercel.AI.Google/GoogleCredentials/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L266)
 
 <a id="Vercel_AI_Google_VertexOptions_Project_"></a>
 <a id="Vercel_AI_Google_VertexOptions_Project"></a>
@@ -148,7 +166,7 @@ Settings for downloading remote files that a tool result returns. Maps to `toolR
 
 **Value:** [ToolResultDownloads](/api/Vercel.AI.Google/ToolResultDownloads/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L263)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L269)
 
 <a id="Vercel_AI_Google_VertexOptions_UpstreamRoutes_"></a>
 <a id="Vercel_AI_Google_VertexOptions_UpstreamRoutes"></a>
@@ -185,4 +203,4 @@ Returns a copy. The provider changes the copy, so the options the caller passed 
 
 **Returns:** [VertexOptions](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L273)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertex.cs#L279)

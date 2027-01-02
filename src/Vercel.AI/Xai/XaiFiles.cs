@@ -179,7 +179,7 @@ public sealed class XaiFileDeleteResult
 }
 
 /// <summary>xAI Files API at <c>{base}/files</c>.</summary>
-public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
+public sealed class XaiFiles : IFileStore
 {
     /// <summary>Shortest accepted <c>expires_after</c>, in seconds.</summary>
     public const int MinimumExpiresAfter = 3600;
@@ -219,29 +219,6 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
 
     /// <summary>Provider id.</summary>
     public string Provider { get; }
-
-    /// <inheritdoc />
-    public async Task<UploadedFile> UploadFileAsync(
-        string fileName,
-        byte[] data,
-        string mediaType,
-        CancellationToken cancellationToken
-    )
-    {
-        var result = await UploadAsync(
-                new XaiFileUpload
-                {
-                    Bytes = data,
-                    FileName = fileName,
-                    MediaType = mediaType,
-                },
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        string? id = null;
-        result.ProviderReference.TryGetValue("xai", out id);
-        return new UploadedFile(id ?? string.Empty, result.FileName);
-    }
 
     /// <summary>
     /// Uploads tagged data with <c>providerOptions.xai</c> (see <see cref="XaiFilesOptions"/>). Maps to
@@ -314,7 +291,7 @@ public sealed class XaiFiles : Provider.IFileStore, Operations.IFileStore
         );
         var fileName = metadata.FileName ?? call.Filename;
         return new UploadFileModelResult(
-            new ProviderFileReference(result.ProviderReference["xai"], "xai"),
+            new Dictionary<string, string> { ["xai"] = result.ProviderReference["xai"] },
             call.MediaType,
             string.IsNullOrEmpty(fileName) ? null : fileName,
             result.ByteSize,

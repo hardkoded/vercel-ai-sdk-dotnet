@@ -143,7 +143,6 @@ Language model, embedding, image, and other model contracts.
 | [ToolResultStreamPart](/api/Vercel.AI.Provider/ToolResultStreamPart/) | A tool result the provider reported. |
 | [TranscriptionResult](/api/Vercel.AI.Provider/TranscriptionResult/) | Transcription result. |
 | [UnprocessableEntityException](/api/Vercel.AI.Provider/UnprocessableEntityException/) | HTTP 422. |
-| [UploadedFile](/api/Vercel.AI.Provider/UploadedFile/) | An uploaded file. |
 | [UserContentPart](/api/Vercel.AI.Provider/UserContentPart/) | A user content part. |
 | [UserModelMessage](/api/Vercel.AI.Provider/UserModelMessage/) | A user message. Subclass it to carry caller fields; they survive MarkSummaryMessage, which copies the message. |
 | [VideoCallOptions](/api/Vercel.AI.Provider/VideoCallOptions/) | Video call settings. |
@@ -158,7 +157,6 @@ Language model, embedding, image, and other model contracts.
 | [IClientRealtimeModel](/api/Vercel.AI.Provider/IClientRealtimeModel/) | The client-side codec of a realtime model. Maps to parseServerEvent, createServerEventParser, serializeClientEvent and getHealthCheckResponse of RealtimeModelV4. It is a separate interface because netstandard2.0 has no default interface members. |
 | [IClientSecretRealtimeModel](/api/Vercel.AI.Provider/IClientSecretRealtimeModel/) | A realtime model that can create an ephemeral client secret for browser-side WebSocket connections. Maps to the optional RealtimeModelV4.doCreateClientSecret. It is a separate interface because netstandard2.0 has no default interface members. |
 | [IEmbeddingModel](/api/Vercel.AI.Provider/IEmbeddingModel/) | Embedding model specification. |
-| [IFileStore](/api/Vercel.AI.Provider/IFileStore/) | File store used by uploadFile. |
 | [IImageModel](/api/Vercel.AI.Provider/IImageModel/) | Image model specification. |
 | [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/) | Language model specification V4. doGenerate is DoGenerateAsync(LanguageModelCallOptions, CancellationToken) and doStream is DoStreamAsync(LanguageModelCallOptions, CancellationToken). |
 | [IProviderTransportRealtimeModel](/api/Vercel.AI.Provider/IProviderTransportRealtimeModel/) | A realtime model that creates a provider-owned transport. Maps to the optional RealtimeModelV4.createTransport. It is a separate interface because netstandard2.0 has no default interface members. |

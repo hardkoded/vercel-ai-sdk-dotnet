@@ -23,7 +23,7 @@ Wraps a language model with middleware. Maps to `wrapLanguageModel`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L128)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L129)
 
 ## Methods
 
@@ -52,7 +52,7 @@ Wraps `model` so middleware runs outside-in. The first middleware transforms the
 
 **Returns:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L140)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L141)
 
 <a id="Vercel_AI_LanguageModelMiddlewareExtensions_WrapLanguageModel_Vercel_AI_Provider_ILanguageModel_Vercel_AI_ILanguageModelMiddleware___"></a>
 
@@ -75,4 +75,4 @@ Wraps `model` so middleware runs outside-in.
 
 **Returns:** [ILanguageModel](/api/Vercel.AI.Provider/ILanguageModel/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L131)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L132)

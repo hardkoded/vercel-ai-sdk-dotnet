@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.OpenAI](/api/Vercel.AI.OpenAI/)
 
 
 ```csharp
-public sealed class OpenAIProvider : OpenAICompatibleProvider, ISkillStoreProvider, IBatchProvider, IExtractionProvider
+public sealed class OpenAIProvider : OpenAICompatibleProvider, IFileStoreProvider, ISkillStoreProvider, IBatchProvider, IExtractionProvider
 ```
 
 
@@ -23,7 +23,7 @@ OpenAI provider: Chat Completions, Responses, embeddings, images, speech, transc
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/) → [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/)
 
-**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/), [IBatchProvider](/api/Vercel.AI.Operations/IBatchProvider/), [IExtractionProvider](/api/Vercel.AI.Operations/IExtractionProvider/)
+**Implements:** [IFileStoreProvider](/api/Vercel.AI.Operations/IFileStoreProvider/), [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/), [IBatchProvider](/api/Vercel.AI.Operations/IBatchProvider/), [IExtractionProvider](/api/Vercel.AI.Operations/IExtractionProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L98)
 
@@ -345,7 +345,7 @@ public override IFileStore FileStore()
 
 Returns a file store, or &lt;a href="https://learn.microsoft.com/dotnet/csharp/language-reference/keywords/null"&gt;null&lt;/a&gt; when the provider has none (upstream's optional `files`).
 
-**Returns:** [IFileStore](/api/Vercel.AI.Provider/IFileStore/)
+**Returns:** [IFileStore](/api/Vercel.AI.Operations/IFileStore/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIProvider.cs#L236)
 

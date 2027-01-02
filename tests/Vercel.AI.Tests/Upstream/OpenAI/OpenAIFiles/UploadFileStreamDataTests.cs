@@ -29,7 +29,7 @@ public sealed class UploadFileStreamDataTests
         var metadata = await new OpenAIFileStore(
             OpenAITestSupport.Provider(capture)
         ).UploadFileAsync(StreamCall(data, "batch.jsonl", "batch", 172800), CancellationToken.None);
-        Assert.Equal("file-stream1", metadata.ProviderReference.Id);
+        Assert.Equal("file-stream1", metadata.ProviderReference["openai"]);
         Assert.StartsWith(
             "multipart/form-data; boundary=",
             OpenAITestSupport.Header(capture, "Content-Type"),

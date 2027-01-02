@@ -23,7 +23,7 @@ Arguments for a speech-translation stream.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Translate.cs#L10)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Translate.cs#L11)
 
 ## Constructors
 
@@ -55,7 +55,7 @@ Creates a translation call.
 | `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
 | `abortReason` | [Exception](https://learn.microsoft.com/dotnet/api/system.exception) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Translate.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Translate.cs#L14)
 
 ## Properties
 
@@ -74,7 +74,7 @@ Error the stream fails with when [CancellationToken](#Vercel_AI_Operations_Trans
 
 **Value:** [Exception](https://learn.microsoft.com/dotnet/api/system.exception)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Translate.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Translate.cs#L70)
 
 <a id="Vercel_AI_Operations_TranslationStreamCall_Audio_"></a>
 <a id="Vercel_AI_Operations_TranslationStreamCall_Audio"></a>
@@ -91,7 +91,7 @@ Audio stream.
 
 **Value:** [AudioChunkStream](/api/Vercel.AI.Operations/AudioChunkStream/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Translate.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Translate.cs#L41)
 
 <a id="Vercel_AI_Operations_TranslationStreamCall_CancellationToken_"></a>
 <a id="Vercel_AI_Operations_TranslationStreamCall_CancellationToken"></a>
@@ -108,7 +108,7 @@ Cancellation token shared with `fullStream` cancellation.
 
 **Value:** [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Translate.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Translate.cs#L67)
 
 <a id="Vercel_AI_Operations_TranslationStreamCall_Headers_"></a>
 <a id="Vercel_AI_Operations_TranslationStreamCall_Headers"></a>
@@ -125,7 +125,7 @@ Headers including the user-agent suffix.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Translate.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Translate.cs#L61)
 
 <a id="Vercel_AI_Operations_TranslationStreamCall_IncludeRawChunks_"></a>
 <a id="Vercel_AI_Operations_TranslationStreamCall_IncludeRawChunks"></a>
@@ -142,7 +142,7 @@ When true, raw parts are requested.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Translate.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Translate.cs#L64)
 
 <a id="Vercel_AI_Operations_TranslationStreamCall_InputAudioFormat_"></a>
 <a id="Vercel_AI_Operations_TranslationStreamCall_InputAudioFormat"></a>
@@ -159,7 +159,7 @@ Input audio format.
 
 **Value:** [AudioFormat](/api/Vercel.AI.Operations/AudioFormat/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Translate.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Translate.cs#L44)
 
 <a id="Vercel_AI_Operations_TranslationStreamCall_OutputAudioFormat_"></a>
 <a id="Vercel_AI_Operations_TranslationStreamCall_OutputAudioFormat"></a>
@@ -176,7 +176,7 @@ Requested output audio format.
 
 **Value:** [AudioFormat](/api/Vercel.AI.Operations/AudioFormat/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Translate.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Translate.cs#L53)
 
 <a id="Vercel_AI_Operations_TranslationStreamCall_ProviderOptions_"></a>
 <a id="Vercel_AI_Operations_TranslationStreamCall_ProviderOptions"></a>
@@ -193,7 +193,7 @@ Provider options.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Translate.cs#L55)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Translate.cs#L56)
 
 <a id="Vercel_AI_Operations_TranslationStreamCall_SourceLanguage_"></a>
 <a id="Vercel_AI_Operations_TranslationStreamCall_SourceLanguage"></a>
@@ -210,7 +210,7 @@ Source language. Null asks the provider to detect it.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Translate.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Translate.cs#L50)
 
 <a id="Vercel_AI_Operations_TranslationStreamCall_TargetLanguage_"></a>
 <a id="Vercel_AI_Operations_TranslationStreamCall_TargetLanguage"></a>
@@ -227,4 +227,4 @@ Target language.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Translate.cs#L46)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Translate.cs#L47)

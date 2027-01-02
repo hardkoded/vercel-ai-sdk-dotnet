@@ -23,7 +23,7 @@ PCM16 audio helpers. Maps to `audio-utils.ts`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/AudioUtils.cs#L8)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/AudioUtils.cs#L10)
 
 ## Methods
 
@@ -49,7 +49,7 @@ Converts a base64 encoded PCM16 string back to float samples in the range [-1, 1
 
 **Returns:** [float\[\]](https://learn.microsoft.com/dotnet/api/system.single)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/AudioUtils.cs#L40)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/AudioUtils.cs#L42)
 
 <a id="Vercel_AI_AudioUtils_EncodeRealtimeAudio_"></a>
 <a id="Vercel_AI_AudioUtils_EncodeRealtimeAudio_System_Single___"></a>
@@ -73,7 +73,7 @@ Maps to `encodeRealtimeAudio`.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/AudioUtils.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/AudioUtils.cs#L16)
 
 <a id="Vercel_AI_AudioUtils_ResampleAudio_"></a>
 <a id="Vercel_AI_AudioUtils_ResampleAudio_System_Single___System_Int32_System_Int32_"></a>
@@ -98,4 +98,4 @@ Resamples audio by linear interpolation. Suitable for voice. Maps to `resampleAu
 
 **Returns:** [float\[\]](https://learn.microsoft.com/dotnet/api/system.single)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/AudioUtils.cs#L65)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/AudioUtils.cs#L67)

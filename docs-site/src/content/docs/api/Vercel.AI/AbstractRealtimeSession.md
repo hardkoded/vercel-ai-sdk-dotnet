@@ -25,7 +25,7 @@ A realtime session over a model. Maps to `AbstractRealtimeSession`.
 
 **Implements:** [IDisposable](https://learn.microsoft.com/dotnet/api/system.idisposable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L163)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L169)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates a session.
 | --- | --- | --- |
 | `options` | [RealtimeSessionOptions](/api/Vercel.AI/RealtimeSessionOptions/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L190)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L196)
 
 ## Properties
 
@@ -67,7 +67,7 @@ The bound on retained events. Maps to `maxEvents`.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L253)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L259)
 
 <a id="Vercel_AI_AbstractRealtimeSession_OnError_"></a>
 <a id="Vercel_AI_AbstractRealtimeSession_OnError"></a>
@@ -84,7 +84,7 @@ Receives errors. Maps to `onError`.
 
 **Value:** [Action&lt;Exception&gt;](https://learn.microsoft.com/dotnet/api/system.action-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L246)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L252)
 
 <a id="Vercel_AI_AbstractRealtimeSession_OnEvent_"></a>
 <a id="Vercel_AI_AbstractRealtimeSession_OnEvent"></a>
@@ -101,7 +101,7 @@ Receives each server event. Maps to `onEvent`.
 
 **Value:** [Action&lt;RealtimeModelV4ServerEvent&gt;](https://learn.microsoft.com/dotnet/api/system.action-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L240)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L246)
 
 <a id="Vercel_AI_AbstractRealtimeSession_OnEventAsync_"></a>
 <a id="Vercel_AI_AbstractRealtimeSession_OnEventAsync"></a>
@@ -118,7 +118,7 @@ Receives each server event; see [OnEventAsync](/api/Vercel.AI/RealtimeSessionOpt
 
 **Value:** [Func&lt;RealtimeModelV4ServerEvent, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L243)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L249)
 
 <a id="Vercel_AI_AbstractRealtimeSession_OnToolCall_"></a>
 <a id="Vercel_AI_AbstractRealtimeSession_OnToolCall"></a>
@@ -135,7 +135,7 @@ Handles tool calls. Maps to `onToolCall`.
 
 **Value:** [Func&lt;RealtimeToolCallArgs, Task&lt;JsonElement?&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L237)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L243)
 
 <a id="Vercel_AI_AbstractRealtimeSession_State_"></a>
 <a id="Vercel_AI_AbstractRealtimeSession_State"></a>
@@ -152,7 +152,7 @@ The current state. Maps to `state`.
 
 **Value:** [RealtimeState](/api/Vercel.AI/RealtimeState/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L249)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L255)
 
 ## Methods
 
@@ -176,7 +176,7 @@ Submits the result of a tool call. Maps to `addToolOutput`.
 | `callId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `result` | [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1088)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1104)
 
 <a id="Vercel_AI_AbstractRealtimeSession_CancelResponse_"></a>
 <a id="Vercel_AI_AbstractRealtimeSession_CancelResponse"></a>
@@ -191,7 +191,7 @@ public void CancelResponse()
 
 Cancels the current response. Maps to `cancelResponse`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1084)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1100)
 
 <a id="Vercel_AI_AbstractRealtimeSession_ClearAudioBuffer_"></a>
 <a id="Vercel_AI_AbstractRealtimeSession_ClearAudioBuffer"></a>
@@ -206,7 +206,7 @@ public void ClearAudioBuffer()
 
 Clears the input audio buffer. Maps to `clearAudioBuffer`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1066)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1082)
 
 <a id="Vercel_AI_AbstractRealtimeSession_Close_"></a>
 <a id="Vercel_AI_AbstractRealtimeSession_Close_System_String_"></a>
@@ -229,7 +229,7 @@ Waits for provider cleanup or supported session-close finalization. Maps to `clo
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L854)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L864)
 
 <a id="Vercel_AI_AbstractRealtimeSession_CommitAudio_"></a>
 <a id="Vercel_AI_AbstractRealtimeSession_CommitAudio"></a>
@@ -244,7 +244,7 @@ public void CommitAudio()
 
 Commits the input audio buffer. Maps to `commitAudio`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1062)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1078)
 
 <a id="Vercel_AI_AbstractRealtimeSession_Connect_"></a>
 <a id="Vercel_AI_AbstractRealtimeSession_Connect_Vercel_AI_RealtimeConnectOptions_"></a>
@@ -267,7 +267,7 @@ Opens the connection. Maps to `connect`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L256)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L262)
 
 <a id="Vercel_AI_AbstractRealtimeSession_Disconnect_"></a>
 <a id="Vercel_AI_AbstractRealtimeSession_Disconnect"></a>
@@ -282,7 +282,7 @@ public void Disconnect()
 
 Closes the session without waiting. Maps to `disconnect`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L756)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L766)
 
 <a id="Vercel_AI_AbstractRealtimeSession_Dispose_"></a>
 <a id="Vercel_AI_AbstractRealtimeSession_Dispose"></a>
@@ -297,7 +297,7 @@ public void Dispose()
 
 Releases the session. Maps to `dispose`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1390)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1412)
 
 <a id="Vercel_AI_AbstractRealtimeSession_RequestResponse_"></a>
 <a id="Vercel_AI_AbstractRealtimeSession_RequestResponse_System_Collections_Generic_IReadOnlyList_System_String__"></a>
@@ -318,7 +318,7 @@ Requests a response. Maps to `requestResponse`.
 | --- | --- | --- |
 | `modalities` | [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1070)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1086)
 
 <a id="Vercel_AI_AbstractRealtimeSession_ResumeAudioCapture_"></a>
 <a id="Vercel_AI_AbstractRealtimeSession_ResumeAudioCapture"></a>
@@ -335,7 +335,7 @@ Resumes capturing. Maps to `resumeAudioCapture`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1179)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1197)
 
 <a id="Vercel_AI_AbstractRealtimeSession_ResumePlayback_"></a>
 <a id="Vercel_AI_AbstractRealtimeSession_ResumePlayback"></a>
@@ -352,7 +352,7 @@ Resumes playback. Maps to `resumePlayback`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1369)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1391)
 
 <a id="Vercel_AI_AbstractRealtimeSession_SendAudio_"></a>
 <a id="Vercel_AI_AbstractRealtimeSession_SendAudio_System_String_"></a>
@@ -373,7 +373,7 @@ Appends base64 audio to the input buffer. Maps to `sendAudio`.
 | --- | --- | --- |
 | `audio` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1041)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1055)
 
 <a id="Vercel_AI_AbstractRealtimeSession_SendEvent_"></a>
 <a id="Vercel_AI_AbstractRealtimeSession_SendEvent_Vercel_AI_Provider_RealtimeModelV4ClientEvent_"></a>
@@ -396,7 +396,7 @@ Sends a client event. Maps to `sendEvent`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L962)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L976)
 
 <a id="Vercel_AI_AbstractRealtimeSession_SendTextMessage_"></a>
 <a id="Vercel_AI_AbstractRealtimeSession_SendTextMessage_System_String_"></a>
@@ -417,7 +417,7 @@ Sends a user text message and requests a response. Maps to `sendTextMessage`.
 | --- | --- | --- |
 | `text` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1015)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1029)
 
 <a id="Vercel_AI_AbstractRealtimeSession_SetState_"></a>
 <a id="Vercel_AI_AbstractRealtimeSession_SetState_System_String_System_Object_"></a>
@@ -439,7 +439,7 @@ Publishes a changed state member. Maps to the abstract `setState`.
 | `key` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `value` | [object](https://learn.microsoft.com/dotnet/api/system.object) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1393)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1415)
 
 <a id="Vercel_AI_AbstractRealtimeSession_StartAudioCapture_"></a>
 <a id="Vercel_AI_AbstractRealtimeSession_StartAudioCapture_Vercel_AI_Provider_RealtimeModelV4MediaStream_"></a>
@@ -460,7 +460,7 @@ Starts capturing a stream. Maps to `startAudioCapture`.
 | --- | --- | --- |
 | `stream` | [RealtimeModelV4MediaStream](/api/Vercel.AI.Provider/RealtimeModelV4MediaStream/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1136)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1152)
 
 <a id="Vercel_AI_AbstractRealtimeSession_StopAudioCapture_"></a>
 <a id="Vercel_AI_AbstractRealtimeSession_StopAudioCapture"></a>
@@ -475,7 +475,7 @@ public void StopAudioCapture()
 
 Stops capturing. Maps to `stopAudioCapture`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1295)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1313)
 
 <a id="Vercel_AI_AbstractRealtimeSession_StopPlayback_"></a>
 <a id="Vercel_AI_AbstractRealtimeSession_StopPlayback"></a>
@@ -490,4 +490,4 @@ public void StopPlayback()
 
 Stops playback. Maps to `stopPlayback`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1348)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/RealtimeSession.cs#L1370)

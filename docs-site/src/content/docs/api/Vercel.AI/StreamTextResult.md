@@ -25,7 +25,7 @@ Result of `streamText`. Enumerating [Stream(CancellationToken)](#Vercel_AI_Strea
 
 **Derived:** [StreamTextResult&lt;TOutput&gt;](/api/Vercel.AI/StreamTextResult-1/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L5676)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L5802)
 
 ## Properties
 
@@ -44,7 +44,7 @@ Content from every step. See [Content](/api/Vercel.AI/StepResult/#Vercel_AI_Step
 
 **Value:** [Task&lt;IReadOnlyList&lt;GeneratedContent&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6187)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6313)
 
 <a id="Vercel_AI_StreamTextResult_DynamicToolCalls_"></a>
 <a id="Vercel_AI_StreamTextResult_DynamicToolCalls"></a>
@@ -61,7 +61,7 @@ Dynamic tool calls from every step. Completes when the stream finishes. Maps to 
 
 **Value:** [Task&lt;IReadOnlyList&lt;GeneratedToolCall&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6208)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6334)
 
 <a id="Vercel_AI_StreamTextResult_DynamicToolResults_"></a>
 <a id="Vercel_AI_StreamTextResult_DynamicToolResults"></a>
@@ -78,7 +78,7 @@ Dynamic tool results from every step. Completes when the stream finishes. Maps t
 
 **Value:** [Task&lt;IReadOnlyList&lt;ExecutedTool&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6217)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6343)
 
 <a id="Vercel_AI_StreamTextResult_Files_"></a>
 <a id="Vercel_AI_StreamTextResult_Files"></a>
@@ -95,7 +95,7 @@ Files generated in every step. Completes when the stream finishes. Maps to `file
 
 **Value:** [Task&lt;IReadOnlyList&lt;GeneratedFile&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6181)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6307)
 
 <a id="Vercel_AI_StreamTextResult_FinalStep_"></a>
 <a id="Vercel_AI_StreamTextResult_FinalStep"></a>
@@ -112,7 +112,7 @@ The last completed step. Completes when the stream finishes. Maps to `finalStep`
 
 **Value:** [Task&lt;StepResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6184)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6310)
 
 <a id="Vercel_AI_StreamTextResult_FinishReason_"></a>
 <a id="Vercel_AI_StreamTextResult_FinishReason"></a>
@@ -129,7 +129,7 @@ Finish reason. Completes when the stream finishes.
 
 **Value:** [Task&lt;FinishReason&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6166)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6292)
 
 <a id="Vercel_AI_StreamTextResult_Output_"></a>
 <a id="Vercel_AI_StreamTextResult_Output"></a>
@@ -146,7 +146,7 @@ The parsed structured output, or null when no output is set. Completes when the 
 
 **Value:** [Task&lt;JsonElement?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6160)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6286)
 
 <a id="Vercel_AI_StreamTextResult_ProviderMetadata_"></a>
 <a id="Vercel_AI_StreamTextResult_ProviderMetadata"></a>
@@ -159,11 +159,11 @@ public Task<JsonElement?> ProviderMetadata { get; }
 ```
 
 
-Provider metadata of the last step. Completes when the stream finishes. Maps to `providerMetadata`.
+Provider metadata of the last step. Completes when the stream finishes. Deprecated upstream: use the provider metadata of [FinalStep](#Vercel_AI_StreamTextResult_FinalStep). Maps to `providerMetadata`.
 
 **Value:** [Task&lt;JsonElement?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6163)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6289)
 
 <a id="Vercel_AI_StreamTextResult_RawFinishReason_"></a>
 <a id="Vercel_AI_StreamTextResult_RawFinishReason"></a>
@@ -180,7 +180,7 @@ The finish reason exactly as the provider reported it, or &lt;a href="https://le
 
 **Value:** [Task&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6169)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6295)
 
 <a id="Vercel_AI_StreamTextResult_Reasoning_"></a>
 <a id="Vercel_AI_StreamTextResult_Reasoning"></a>
@@ -193,11 +193,11 @@ public Task<IReadOnlyList<GeneratedContent>> Reasoning { get; }
 ```
 
 
-The reasoning parts and reasoning files of the last step. Completes when the stream finishes. Maps to `reasoning`.
+The reasoning parts and reasoning files of the last step. Completes when the stream finishes. Deprecated upstream: use the reasoning of [FinalStep](#Vercel_AI_StreamTextResult_FinalStep). Maps to `reasoning`.
 
 **Value:** [Task&lt;IReadOnlyList&lt;GeneratedContent&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6196)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6322)
 
 <a id="Vercel_AI_StreamTextResult_ReasoningText_"></a>
 <a id="Vercel_AI_StreamTextResult_ReasoningText"></a>
@@ -210,11 +210,11 @@ public Task<string?> ReasoningText { get; }
 ```
 
 
-Reasoning text of the last step. Completes when the stream finishes. Maps to `reasoningText`.
+Reasoning text of the last step. Completes when the stream finishes. Deprecated upstream: use the reasoning text of [FinalStep](#Vercel_AI_StreamTextResult_FinalStep). Maps to `reasoningText`.
 
 **Value:** [Task&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6193)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6319)
 
 <a id="Vercel_AI_StreamTextResult_Request_"></a>
 <a id="Vercel_AI_StreamTextResult_Request"></a>
@@ -229,11 +229,12 @@ public Task<LanguageModelRequestMetadata> Request { get; }
 
 Additional request information of the last step. [Body](/api/Vercel.AI/LanguageModelRequestMetadata/#Vercel_AI_LanguageModelRequestMetadata_Body) and
 [Messages](/api/Vercel.AI/LanguageModelRequestMetadata/#Vercel_AI_LanguageModelRequestMetadata_Messages) are set only when [Include](/api/Vercel.AI/GenerateTextOptions/#Vercel_AI_GenerateTextOptions_Include) asks for them.
-Completes when the stream finishes. Maps to `request`.
+Completes when the stream finishes.
+Deprecated upstream: use the request of [FinalStep](#Vercel_AI_StreamTextResult_FinalStep). Maps to `request`.
 
 **Value:** [Task&lt;LanguageModelRequestMetadata&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6224)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6351)
 
 <a id="Vercel_AI_StreamTextResult_Response_"></a>
 <a id="Vercel_AI_StreamTextResult_Response"></a>
@@ -246,11 +247,11 @@ public Task<StepResponse> Response { get; }
 ```
 
 
-Additional response information of the last step, with the messages that step added. Completes when the stream finishes. Maps to `response`.
+Additional response information of the last step, with the messages that step added. Completes when the stream finishes. Deprecated upstream: use the response of [FinalStep](#Vercel_AI_StreamTextResult_FinalStep). Maps to `response`.
 
 **Value:** [Task&lt;StepResponse&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6227)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6354)
 
 <a id="Vercel_AI_StreamTextResult_ResponseMessages_"></a>
 <a id="Vercel_AI_StreamTextResult_ResponseMessages"></a>
@@ -268,7 +269,7 @@ tool results the client ran. Completes when the stream finishes. Maps to `respon
 
 **Value:** [Task&lt;IReadOnlyList&lt;ModelMessage&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6233)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6360)
 
 <a id="Vercel_AI_StreamTextResult_Sources_"></a>
 <a id="Vercel_AI_StreamTextResult_Sources"></a>
@@ -277,15 +278,15 @@ tool results the client ran. Completes when the stream finishes. Maps to `respon
 
 
 ```csharp
-public Task<IReadOnlyList<GeneratedSource>> Sources { get; }
+public Task<IReadOnlyList<Source>> Sources { get; }
 ```
 
 
 Sources from every step. Completes when the stream finishes. Maps to `sources`.
 
-**Value:** [Task&lt;IReadOnlyList&lt;GeneratedSource&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
+**Value:** [Task&lt;IReadOnlyList&lt;Source&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6199)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6325)
 
 <a id="Vercel_AI_StreamTextResult_StaticToolCalls_"></a>
 <a id="Vercel_AI_StreamTextResult_StaticToolCalls"></a>
@@ -302,7 +303,7 @@ Static tool calls from every step. Completes when the stream finishes. Maps to `
 
 **Value:** [Task&lt;IReadOnlyList&lt;GeneratedToolCall&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6205)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6331)
 
 <a id="Vercel_AI_StreamTextResult_StaticToolResults_"></a>
 <a id="Vercel_AI_StreamTextResult_StaticToolResults"></a>
@@ -319,7 +320,7 @@ Static tool results from every step. Completes when the stream finishes. Maps to
 
 **Value:** [Task&lt;IReadOnlyList&lt;ExecutedTool&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6214)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6340)
 
 <a id="Vercel_AI_StreamTextResult_Steps_"></a>
 <a id="Vercel_AI_StreamTextResult_Steps"></a>
@@ -336,7 +337,7 @@ Completed steps. Completes when the stream finishes.
 
 **Value:** [Task&lt;IReadOnlyList&lt;StepResult&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6178)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6304)
 
 <a id="Vercel_AI_StreamTextResult_StoppedBy_"></a>
 <a id="Vercel_AI_StreamTextResult_StoppedBy"></a>
@@ -353,7 +354,7 @@ Why the stream stopped its tool loop. Completes when the stream finishes and fai
 
 **Value:** [Task&lt;StoppedBy?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6172)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6298)
 
 <a id="Vercel_AI_StreamTextResult_Text_"></a>
 <a id="Vercel_AI_StreamTextResult_Text"></a>
@@ -370,7 +371,7 @@ Full text from the last step. Completes when the stream finishes.
 
 **Value:** [Task&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6157)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6283)
 
 <a id="Vercel_AI_StreamTextResult_ToolCalls_"></a>
 <a id="Vercel_AI_StreamTextResult_ToolCalls"></a>
@@ -387,7 +388,7 @@ Tool calls from every step. Completes when the stream finishes. Maps to `toolCal
 
 **Value:** [Task&lt;IReadOnlyList&lt;GeneratedToolCall&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6202)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6328)
 
 <a id="Vercel_AI_StreamTextResult_ToolResults_"></a>
 <a id="Vercel_AI_StreamTextResult_ToolResults"></a>
@@ -404,7 +405,7 @@ Tool results from every step. Completes when the stream finishes. Maps to `toolR
 
 **Value:** [Task&lt;IReadOnlyList&lt;ExecutedTool&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6211)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6337)
 
 <a id="Vercel_AI_StreamTextResult_Usage_"></a>
 <a id="Vercel_AI_StreamTextResult_Usage"></a>
@@ -421,7 +422,7 @@ Total usage. Completes when the stream finishes.
 
 **Value:** [Task&lt;LanguageModelUsage&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6175)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6301)
 
 <a id="Vercel_AI_StreamTextResult_Warnings_"></a>
 <a id="Vercel_AI_StreamTextResult_Warnings"></a>
@@ -438,7 +439,7 @@ Warnings from every step. Completes when the stream finishes. Maps to `warnings`
 
 **Value:** [Task&lt;IReadOnlyList&lt;CallWarning&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6190)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6316)
 
 ## Methods
 
@@ -463,7 +464,7 @@ Consumes the stream without processing the parts. Use it when only the final res
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L5886)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6012)
 
 <a id="Vercel_AI_StreamTextResult_ElementStream_"></a>
 <a id="Vercel_AI_StreamTextResult_ElementStream_System_Threading_CancellationToken_"></a>
@@ -489,7 +490,7 @@ model exceeds `maxItems`. An output without an element transform, such as text, 
 
 **Returns:** [IAsyncEnumerable&lt;JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6004)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6130)
 
 <a id="Vercel_AI_StreamTextResult_PartialOutputStream_"></a>
 <a id="Vercel_AI_StreamTextResult_PartialOutputStream_System_Threading_CancellationToken_"></a>
@@ -514,7 +515,7 @@ so far for JSON output. Each step starts over. Maps to `partialOutputStream`.
 
 **Returns:** [IAsyncEnumerable&lt;JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L5969)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6095)
 
 <a id="Vercel_AI_StreamTextResult_PipeTextStreamToResponseAsync_"></a>
 <a id="Vercel_AI_StreamTextResult_PipeTextStreamToResponseAsync_Vercel_AI_Util_ServerResponse_System_Nullable_System_Int32__System_String_Vercel_AI_Util_HeaderCollection_System_Threading_CancellationToken_"></a>
@@ -541,7 +542,7 @@ Writes the text deltas to `response` as `text/plain`. Maps to `pipeTextStreamToR
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L5911)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6037)
 
 <a id="Vercel_AI_StreamTextResult_Stream_"></a>
 <a id="Vercel_AI_StreamTextResult_Stream_System_Threading_CancellationToken_"></a>
@@ -564,7 +565,7 @@ Every stream part, including tool calls, tool results, and finish.
 
 **Returns:** [IAsyncEnumerable&lt;TextStreamPart&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6139)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6265)
 
 <a id="Vercel_AI_StreamTextResult_TextStream_"></a>
 <a id="Vercel_AI_StreamTextResult_TextStream_System_Threading_CancellationToken_"></a>
@@ -587,7 +588,7 @@ Text deltas only.
 
 **Returns:** [IAsyncEnumerable&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L5934)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6060)
 
 <a id="Vercel_AI_StreamTextResult_ToTextStreamResponse_"></a>
 <a id="Vercel_AI_StreamTextResult_ToTextStreamResponse_System_Nullable_System_Int32__System_String_Vercel_AI_Util_HeaderCollection_System_Threading_CancellationToken_"></a>
@@ -613,4 +614,4 @@ Builds a `text/plain` response of the text deltas. Each delta is its own UTF-8 b
 
 **Returns:** [TextStreamResponse](/api/Vercel.AI.Util/TextStreamResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L5895)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Generation.cs#L6021)

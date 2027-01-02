@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.DeepSeek](/api/Vercel.AI.DeepSeek/)
 
 
 ```csharp
-public sealed class DeepSeekFileStore : IFileStore, IFileStore
+public sealed class DeepSeekFileStore : IFileStore
 ```
 
 
@@ -23,7 +23,7 @@ Uploads images to `POST /files` with purpose `user_data`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Implements:** [IFileStore](/api/Vercel.AI.Provider/IFileStore/), [IFileStore](/api/Vercel.AI.Operations/IFileStore/)
+**Implements:** [IFileStore](/api/Vercel.AI.Operations/IFileStore/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekFileStore.cs#L17)
 
@@ -172,31 +172,6 @@ Files specification version.
 ## Methods
 
 <a id="Vercel_AI_DeepSeek_DeepSeekFileStore_UploadFileAsync_"></a>
-<a id="Vercel_AI_DeepSeek_DeepSeekFileStore_UploadFileAsync_System_String_System_Byte___System_String_System_Threading_CancellationToken_"></a>
-
-### UploadFileAsync(string, byte[], string, CancellationToken)
-
-
-```csharp
-public Task<UploadedFile> UploadFileAsync(string fileName, byte[] data, string mediaType, CancellationToken cancellationToken)
-```
-
-
-Uploads a file.
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `fileName` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-| `data` | [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte) |  |
-| `mediaType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
-
-**Returns:** [Task&lt;UploadedFile&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekFileStore.cs#L49)
-
 <a id="Vercel_AI_DeepSeek_DeepSeekFileStore_UploadFileAsync_Vercel_AI_Operations_UploadFileCall_System_Threading_CancellationToken_"></a>
 
 ### UploadFileAsync(UploadFileCall, CancellationToken)
@@ -218,7 +193,7 @@ Uploads inline data. Streams are rejected. `deepseek.expiresAfter` overrides [Ex
 
 **Returns:** [Task&lt;UploadFileModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekFileStore.cs#L71)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekFileStore.cs#L51)
 
 <a id="Vercel_AI_DeepSeek_DeepSeekFileStore_Validate_"></a>
 <a id="Vercel_AI_DeepSeek_DeepSeekFileStore_Validate_System_Int64_System_String_System_String_System_Byte___"></a>
@@ -242,4 +217,4 @@ Checks size, filename, media type, and magic bytes before any request is sent.
 | `mediaType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `data` | [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekFileStore.cs#L287)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepSeek/DeepSeekFileStore.cs#L291)

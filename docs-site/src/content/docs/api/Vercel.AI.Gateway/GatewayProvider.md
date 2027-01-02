@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Gateway](/api/Vercel.AI.Gateway/)
 
 
 ```csharp
-public sealed class GatewayProvider : ProviderBase, ISkillStoreProvider, IBatchProvider, IDecisionProvider, IExtractionProvider
+public sealed class GatewayProvider : ProviderBase, IFileStoreProvider, ISkillStoreProvider, IBatchProvider, IDecisionProvider, IExtractionProvider
 ```
 
 
@@ -24,7 +24,7 @@ Vercel AI Gateway provider. Language, embedding, image, and video calls use the 
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/)
 
-**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/), [IBatchProvider](/api/Vercel.AI.Operations/IBatchProvider/), [IDecisionProvider](/api/Vercel.AI.Operations/IDecisionProvider/), [IExtractionProvider](/api/Vercel.AI.Operations/IExtractionProvider/)
+**Implements:** [IFileStoreProvider](/api/Vercel.AI.Operations/IFileStoreProvider/), [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/), [IBatchProvider](/api/Vercel.AI.Operations/IBatchProvider/), [IDecisionProvider](/api/Vercel.AI.Operations/IDecisionProvider/), [IExtractionProvider](/api/Vercel.AI.Operations/IExtractionProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayProvider.cs#L59)
 

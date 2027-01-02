@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.MiniMax](/api/Vercel.AI.MiniMax/)
 
 
 ```csharp
-public sealed class MiniMaxProvider : ProviderBase, ISkillStoreProvider
+public sealed class MiniMaxProvider : ProviderBase, IFileStoreProvider, ISkillStoreProvider
 ```
 
 
@@ -23,7 +23,7 @@ MiniMax provider. Speaks the Anthropic Messages protocol at `https://api.minimax
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/)
 
-**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
+**Implements:** [IFileStoreProvider](/api/Vercel.AI.Operations/IFileStoreProvider/), [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/MiniMax/MiniMaxProvider.cs#L36)
 

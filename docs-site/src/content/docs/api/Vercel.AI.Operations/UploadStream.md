@@ -23,7 +23,7 @@ A stream the provider may take ownership of.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L29)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Reason passed to [Cancel(Exception)](#Vercel_AI_Operations_UploadStream_Cancel_S
 
 **Value:** [Exception](https://learn.microsoft.com/dotnet/api/system.exception)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L35)
 
 <a id="Vercel_AI_Operations_UploadStream_Cancelled_"></a>
 <a id="Vercel_AI_Operations_UploadStream_Cancelled"></a>
@@ -59,7 +59,7 @@ True after [Cancel(Exception)](#Vercel_AI_Operations_UploadStream_Cancel_System_
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L30)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L32)
 
 ## Methods
 
@@ -82,4 +82,4 @@ Releases the stream after a failed upload.
 | --- | --- | --- |
 | `error` | [Exception](https://learn.microsoft.com/dotnet/api/system.exception) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L36)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L38)

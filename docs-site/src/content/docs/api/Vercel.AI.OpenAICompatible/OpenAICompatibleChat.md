@@ -94,7 +94,7 @@ Converts text and thinking content. Unknown parts are ignored.
 
 **Returns:** [List&lt;OpenAICompatibleContentPart&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleChat.cs#L249)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleChat.cs#L251)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleChat_ConvertUsage_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleChat_ConvertUsage_System_Nullable_System_Text_Json_JsonElement__"></a>
@@ -164,16 +164,16 @@ Top-level reasoning values other than `provider-default` are sent as `reasoning_
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleChat.cs#L242)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleChat.cs#L244)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleChat_ProviderMetadata_"></a>
-<a id="Vercel_AI_OpenAICompatible_OpenAICompatibleChat_ProviderMetadata_System_String_System_Nullable_System_Int32__System_Nullable_System_Int32__"></a>
+<a id="Vercel_AI_OpenAICompatible_OpenAICompatibleChat_ProviderMetadata_System_String_System_Nullable_System_Double__System_Nullable_System_Double__"></a>
 
-### ProviderMetadata(string, int?, int?)
+### ProviderMetadata(string, double?, double?)
 
 
 ```csharp
-public static JsonElement ProviderMetadata(string metadataKey, int? acceptedPredictionTokens, int? rejectedPredictionTokens)
+public static JsonElement ProviderMetadata(string metadataKey, double? acceptedPredictionTokens, double? rejectedPredictionTokens)
 ```
 
 
@@ -184,20 +184,20 @@ Builds provider metadata for accepted and rejected prediction tokens.
 | Name | Type | Description |
 | --- | --- | --- |
 | `metadataKey` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-| `acceptedPredictionTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `rejectedPredictionTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
+| `acceptedPredictionTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `rejectedPredictionTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
 
 **Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleChat.cs#L369)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleChat.cs#L371)
 
-<a id="Vercel_AI_OpenAICompatible_OpenAICompatibleChat_ProviderMetadata_System_String_System_Text_Json_Nodes_JsonObject_System_Nullable_System_Int32__System_Nullable_System_Int32__System_Text_Json_Nodes_JsonObject_"></a>
+<a id="Vercel_AI_OpenAICompatible_OpenAICompatibleChat_ProviderMetadata_System_String_System_Text_Json_Nodes_JsonObject_System_Nullable_System_Double__System_Nullable_System_Double__System_Text_Json_Nodes_JsonObject_"></a>
 
-### ProviderMetadata(string, JsonObject?, int?, int?, JsonObject?)
+### ProviderMetadata(string, JsonObject?, double?, double?, JsonObject?)
 
 
 ```csharp
-public static JsonElement ProviderMetadata(string metadataKey, JsonObject? extracted, int? acceptedPredictionTokens, int? rejectedPredictionTokens, JsonObject? responseHeaderMetadata = null)
+public static JsonElement ProviderMetadata(string metadataKey, JsonObject? extracted, double? acceptedPredictionTokens, double? rejectedPredictionTokens, JsonObject? responseHeaderMetadata = null)
 ```
 
 
@@ -210,13 +210,13 @@ An extractor entry replaces the default entry of the same key.
 | --- | --- | --- |
 | `metadataKey` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `extracted` | [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject) |  |
-| `acceptedPredictionTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `rejectedPredictionTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
+| `acceptedPredictionTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `rejectedPredictionTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
 | `responseHeaderMetadata` | [JsonObject](https://learn.microsoft.com/dotnet/api/system.text.json.nodes.jsonobject) |  |
 
 **Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleChat.cs#L326)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleChat.cs#L328)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleChat_Qualify_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleChat_Qualify_System_String_System_String_"></a>
@@ -311,7 +311,7 @@ Builds tool-call metadata that carries a Google thought signature.
 
 **Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleChat.cs#L384)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleChat.cs#L386)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleChat_ToCamelCase_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleChat_ToCamelCase_System_String_"></a>
@@ -357,7 +357,7 @@ Throws when a file part cannot be represented on this API.
 
 **Returns:** [AiSdkException](/api/Vercel.AI.Provider/AiSdkException/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleChat.cs#L391)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleChat.cs#L393)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleChat_WarnIfDeprecated_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleChat_WarnIfDeprecated_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_Text_Json_JsonElement__System_Collections_Generic_IList_Vercel_AI_Provider_CallWarning__"></a>
@@ -404,7 +404,7 @@ Keeps the parsed JSON error body as [ErrorData](/api/Vercel.AI.Provider/ApiExcep
 
 **Returns:** [ApiException](/api/Vercel.AI.Provider/ApiException/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleChat.cs#L221)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleChat.cs#L223)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleChat_WithMessage_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleChat_WithMessage_Vercel_AI_Provider_ApiException_System_String_"></a>

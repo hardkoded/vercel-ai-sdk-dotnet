@@ -16,9 +16,9 @@ namespace Vercel.AI.Anthropic;
 /// <summary>Anthropic Message Batches API. Starts, inspects, cancels, and lists batches, and downloads the JSONL results of a finished batch.</summary>
 public sealed class AnthropicBatchApi : BatchResultsApiBase
 {
-    private readonly AnthropicProvider _provider;
+    private readonly AnthropicMessagesProvider _provider;
 
-    internal AnthropicBatchApi(AnthropicProvider provider)
+    internal AnthropicBatchApi(AnthropicMessagesProvider provider)
     {
         _provider = provider;
     }

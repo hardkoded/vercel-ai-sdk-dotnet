@@ -23,7 +23,7 @@ Usage of a Tako search. Maps to `TakoSearchResponse['usage']`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1126)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1130)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Fields the schema does not declare.
 
 **Value:** [IDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1145)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1149)
 
 <a id="Vercel_AI_Gateway_TakoUsage_Compute_"></a>
 <a id="Vercel_AI_Gateway_TakoUsage_Compute"></a>
@@ -61,7 +61,7 @@ Compute cost.
 
 **Value:** [TakoCostUsage](/api/Vercel.AI.Gateway/TakoCostUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1133)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1137)
 
 <a id="Vercel_AI_Gateway_TakoUsage_Data_"></a>
 <a id="Vercel_AI_Gateway_TakoUsage_Data"></a>
@@ -79,7 +79,7 @@ Data cost.
 
 **Value:** [TakoDataUsage](/api/Vercel.AI.Gateway/TakoDataUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1137)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1141)
 
 <a id="Vercel_AI_Gateway_TakoUsage_TotalCostUsd_"></a>
 <a id="Vercel_AI_Gateway_TakoUsage_TotalCostUsd"></a>
@@ -97,7 +97,7 @@ Total cost in USD.
 
 **Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1129)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1133)
 
 <a id="Vercel_AI_Gateway_TakoUsage_VariableCost_"></a>
 <a id="Vercel_AI_Gateway_TakoUsage_VariableCost"></a>
@@ -115,4 +115,4 @@ Variable-cost charge for the call.
 
 **Value:** [TakoCostUsage](/api/Vercel.AI.Gateway/TakoCostUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1141)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L1145)

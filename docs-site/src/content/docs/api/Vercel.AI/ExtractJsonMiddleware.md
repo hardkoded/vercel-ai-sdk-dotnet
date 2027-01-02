@@ -25,7 +25,7 @@ Strips markdown JSON fences. Maps to `extractJsonMiddleware`.
 
 **Implements:** [ILanguageModelMiddleware](/api/Vercel.AI/ILanguageModelMiddleware/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L467)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L468)
 
 ## Constructors
 
@@ -42,7 +42,7 @@ public ExtractJsonMiddleware()
 
 Creates middleware that strips markdown code fences.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L485)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L486)
 
 <a id="Vercel_AI_ExtractJsonMiddleware__ctor_System_Func_System_String_System_String__"></a>
 
@@ -62,7 +62,7 @@ Creates middleware with an optional custom transform.
 | --- | --- | --- |
 | `transform` | [Func&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.func-2) | Custom transform applied to text content and structured output text. Replaces the default markdown fence stripping when set. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L492)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L493)
 
 ## Methods
 
@@ -88,7 +88,7 @@ Wraps a generate call. Maps to `wrapGenerate`.
 
 **Returns:** [Task&lt;LanguageModelGenerateResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L499)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L500)
 
 <a id="Vercel_AI_ExtractJsonMiddleware_WrapStreamAsync_"></a>
 <a id="Vercel_AI_ExtractJsonMiddleware_WrapStreamAsync_Vercel_AI_LanguageModelWrapContext_System_Threading_CancellationToken_"></a>
@@ -112,4 +112,4 @@ Wraps a stream call. Maps to `wrapStream`.
 
 **Returns:** [Task&lt;LanguageModelStreamResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L524)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L525)

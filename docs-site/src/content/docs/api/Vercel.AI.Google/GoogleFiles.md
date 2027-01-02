@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Google](/api/Vercel.AI.Google/)
 
 
 ```csharp
-public sealed class GoogleFiles : IFileStore, IFileStore
+public sealed class GoogleFiles : IFileStore
 ```
 
 
@@ -24,7 +24,7 @@ Maps to `GoogleFiles` in `google-files.ts`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Implements:** [IFileStore](/api/Vercel.AI.Operations/IFileStore/), [IFileStore](/api/Vercel.AI.Provider/IFileStore/)
+**Implements:** [IFileStore](/api/Vercel.AI.Operations/IFileStore/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFiles.cs#L21)
 
@@ -67,31 +67,6 @@ Specification version.
 ## Methods
 
 <a id="Vercel_AI_Google_GoogleFiles_UploadFileAsync_"></a>
-<a id="Vercel_AI_Google_GoogleFiles_UploadFileAsync_System_String_System_Byte___System_String_System_Threading_CancellationToken_"></a>
-
-### UploadFileAsync(string, byte[], string, CancellationToken)
-
-
-```csharp
-public Task<UploadedFile> UploadFileAsync(string fileName, byte[] data, string mediaType, CancellationToken cancellationToken)
-```
-
-
-Uploads a file.
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `fileName` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-| `data` | [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte) |  |
-| `mediaType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
-
-**Returns:** [Task&lt;UploadedFile&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFiles.cs#L39)
-
 <a id="Vercel_AI_Google_GoogleFiles_UploadFileAsync_Vercel_AI_Operations_UploadFileCall_System_Threading_CancellationToken_"></a>
 
 ### UploadFileAsync(UploadFileCall, CancellationToken)
@@ -114,4 +89,4 @@ Maps to `uploadFile`.
 
 **Returns:** [Task&lt;UploadFileModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFiles.cs#L65)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleFiles.cs#L42)

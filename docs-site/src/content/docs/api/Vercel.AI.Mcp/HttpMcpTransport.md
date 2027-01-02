@@ -386,7 +386,7 @@ Sends the notification `method`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L341)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/HttpMcpTransport.cs#L340)
 
 <a id="Vercel_AI_Mcp_HttpMcpTransport_ReserveRequestId_"></a>
 <a id="Vercel_AI_Mcp_HttpMcpTransport_ReserveRequestId"></a>

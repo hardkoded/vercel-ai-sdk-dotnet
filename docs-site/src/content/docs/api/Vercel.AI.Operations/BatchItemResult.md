@@ -25,7 +25,7 @@ Normalized batch item.
 
 **Derived:** [BatchItemResult&lt;TOutput&gt;](/api/Vercel.AI.Operations/BatchItemResult-1/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L533)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L537)
 
 ## Properties
 
@@ -44,7 +44,7 @@ Text content as the generate-text content parts. Maps to `ContentPart`.
 
 **Value:** [IReadOnlyList&lt;GeneratedContent&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L545)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L549)
 
 <a id="Vercel_AI_Operations_BatchItemResult_ErrorCode_"></a>
 <a id="Vercel_AI_Operations_BatchItemResult_ErrorCode"></a>
@@ -61,7 +61,7 @@ Error code.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L584)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L588)
 
 <a id="Vercel_AI_Operations_BatchItemResult_ErrorMessage_"></a>
 <a id="Vercel_AI_Operations_BatchItemResult_ErrorMessage"></a>
@@ -78,7 +78,7 @@ Error message.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L581)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L585)
 
 <a id="Vercel_AI_Operations_BatchItemResult_ErrorStatusCode_"></a>
 <a id="Vercel_AI_Operations_BatchItemResult_ErrorStatusCode"></a>
@@ -95,7 +95,7 @@ HTTP status code of a failed provider response.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L590)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L594)
 
 <a id="Vercel_AI_Operations_BatchItemResult_ErrorType_"></a>
 <a id="Vercel_AI_Operations_BatchItemResult_ErrorType"></a>
@@ -112,7 +112,7 @@ Error type reported by the provider.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L587)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L591)
 
 <a id="Vercel_AI_Operations_BatchItemResult_FinishReason_"></a>
 <a id="Vercel_AI_Operations_BatchItemResult_FinishReason"></a>
@@ -129,7 +129,7 @@ Finish reason.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L551)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L555)
 
 <a id="Vercel_AI_Operations_BatchItemResult_Id_"></a>
 <a id="Vercel_AI_Operations_BatchItemResult_Id"></a>
@@ -146,7 +146,7 @@ Request id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L539)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L543)
 
 <a id="Vercel_AI_Operations_BatchItemResult_ImageUsage_"></a>
 <a id="Vercel_AI_Operations_BatchItemResult_ImageUsage"></a>
@@ -155,15 +155,15 @@ Request id.
 
 
 ```csharp
-public OperationUsage? ImageUsage { get; set; }
+public ImageModelUsage? ImageUsage { get; set; }
 ```
 
 
 Image usage.
 
-**Value:** [OperationUsage](/api/Vercel.AI.Operations/OperationUsage/)
+**Value:** [ImageModelUsage](/api/Vercel.AI.Provider/ImageModelUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L560)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L564)
 
 <a id="Vercel_AI_Operations_BatchItemResult_Images_"></a>
 <a id="Vercel_AI_Operations_BatchItemResult_Images"></a>
@@ -180,7 +180,7 @@ Images.
 
 **Value:** [IReadOnlyList&lt;GeneratedImage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L572)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L576)
 
 <a id="Vercel_AI_Operations_BatchItemResult_Output_"></a>
 <a id="Vercel_AI_Operations_BatchItemResult_Output"></a>
@@ -198,7 +198,7 @@ The parsed output of a successful text item. Only set when `GetBatchResultsOptio
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L596)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L600)
 
 <a id="Vercel_AI_Operations_BatchItemResult_OutputError_"></a>
 <a id="Vercel_AI_Operations_BatchItemResult_OutputError"></a>
@@ -216,7 +216,7 @@ Why no [Output](#Vercel_AI_Operations_BatchItemResult_Output) is available. A pa
 
 **Value:** [BatchError](/api/Vercel.AI.Operations/BatchError/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L602)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L606)
 
 <a id="Vercel_AI_Operations_BatchItemResult_ProviderMetadata_"></a>
 <a id="Vercel_AI_Operations_BatchItemResult_ProviderMetadata"></a>
@@ -233,7 +233,7 @@ Provider metadata.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L578)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L582)
 
 <a id="Vercel_AI_Operations_BatchItemResult_RawFinishReason_"></a>
 <a id="Vercel_AI_Operations_BatchItemResult_RawFinishReason"></a>
@@ -250,7 +250,7 @@ Raw finish reason.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L554)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L558)
 
 <a id="Vercel_AI_Operations_BatchItemResult_ResponseId_"></a>
 <a id="Vercel_AI_Operations_BatchItemResult_ResponseId"></a>
@@ -267,7 +267,7 @@ Response id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L563)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L567)
 
 <a id="Vercel_AI_Operations_BatchItemResult_ResponseModelId_"></a>
 <a id="Vercel_AI_Operations_BatchItemResult_ResponseModelId"></a>
@@ -284,7 +284,7 @@ Response model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L569)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L573)
 
 <a id="Vercel_AI_Operations_BatchItemResult_Status_"></a>
 <a id="Vercel_AI_Operations_BatchItemResult_Status"></a>
@@ -301,7 +301,7 @@ Status.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L542)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L546)
 
 <a id="Vercel_AI_Operations_BatchItemResult_Text_"></a>
 <a id="Vercel_AI_Operations_BatchItemResult_Text"></a>
@@ -318,7 +318,7 @@ Joined text.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L548)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L552)
 
 <a id="Vercel_AI_Operations_BatchItemResult_Timestamp_"></a>
 <a id="Vercel_AI_Operations_BatchItemResult_Timestamp"></a>
@@ -335,7 +335,7 @@ Response timestamp as an ISO 8601 string, so the result serializes.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L566)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L570)
 
 <a id="Vercel_AI_Operations_BatchItemResult_Type_"></a>
 <a id="Vercel_AI_Operations_BatchItemResult_Type"></a>
@@ -352,7 +352,7 @@ Item type.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L536)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L540)
 
 <a id="Vercel_AI_Operations_BatchItemResult_Usage_"></a>
 <a id="Vercel_AI_Operations_BatchItemResult_Usage"></a>
@@ -369,7 +369,7 @@ Text usage.
 
 **Value:** [BatchUsage](/api/Vercel.AI.Operations/BatchUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L557)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L561)
 
 <a id="Vercel_AI_Operations_BatchItemResult_Warnings_"></a>
 <a id="Vercel_AI_Operations_BatchItemResult_Warnings"></a>
@@ -386,4 +386,4 @@ Image warnings.
 
 **Value:** [IReadOnlyList&lt;OperationWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L575)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L579)

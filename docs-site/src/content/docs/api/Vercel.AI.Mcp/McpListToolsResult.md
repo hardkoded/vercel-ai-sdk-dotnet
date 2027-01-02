@@ -23,7 +23,7 @@ A page of tool definitions. Maps to `ListToolsResult`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L242)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L244)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates a result.
 | `tools` | [IReadOnlyList&lt;McpTool&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 | `nextCursor` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L245)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L247)
 
 ## Properties
 
@@ -66,7 +66,7 @@ The cursor of the next page, if any.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L255)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L257)
 
 <a id="Vercel_AI_Mcp_McpListToolsResult_Tools_"></a>
 <a id="Vercel_AI_Mcp_McpListToolsResult_Tools"></a>
@@ -83,7 +83,7 @@ The tool definitions.
 
 **Value:** [IReadOnlyList&lt;McpTool&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L252)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L254)
 
 ## Methods
 
@@ -108,7 +108,7 @@ Parses and validates a `tools/list` result, or a cached copy of one from [ToJson
 
 **Returns:** [McpListToolsResult](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L258)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L260)
 
 <a id="Vercel_AI_Mcp_McpListToolsResult_ToJson_"></a>
 <a id="Vercel_AI_Mcp_McpListToolsResult_ToJson"></a>
@@ -125,4 +125,4 @@ Serializes the definitions, so they can be cached and restored with [FromJson(Js
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L281)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpApps.cs#L283)

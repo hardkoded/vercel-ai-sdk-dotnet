@@ -38,7 +38,7 @@ public bool? Enhanced { get; set; }
 ```
 
 
-Whether to use enhanced diarization.
+Whether to use enhanced diarization. Deprecated upstream: Gladia v2 ignores it, with an unsupported warning.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 

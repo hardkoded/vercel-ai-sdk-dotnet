@@ -61,7 +61,7 @@ An empty JSON object.
 
 **Returns:** [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonValues.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonValues.cs#L41)
 
 <a id="Vercel_AI_ProviderUtils_JsonValues_ExtractErrorMessage_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonValues_ExtractErrorMessage_System_String_System_Int32_"></a>
@@ -85,7 +85,7 @@ Best-effort error message from a provider JSON body.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonValues.cs#L79)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonValues.cs#L92)
 
 <a id="Vercel_AI_ProviderUtils_JsonValues_GenerateId_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonValues_GenerateId_System_String_"></a>
@@ -108,7 +108,7 @@ Creates a new id. Maps to `generateId`.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonValues.cs#L416)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonValues.cs#L429)
 
 <a id="Vercel_AI_ProviderUtils_JsonValues_GetInt_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonValues_GetInt_System_Text_Json_JsonElement_System_String_"></a>
@@ -132,7 +132,31 @@ Reads an integer property, or null.
 
 **Returns:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonValues.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonValues.cs#L64)
+
+<a id="Vercel_AI_ProviderUtils_JsonValues_GetNumber_"></a>
+<a id="Vercel_AI_ProviderUtils_JsonValues_GetNumber_System_Text_Json_JsonElement_System_String_"></a>
+
+### GetNumber(JsonElement, string)
+
+
+```csharp
+public static double? GetNumber(JsonElement element, string name)
+```
+
+
+Reads a number property as `z.number()` accepts it, a fraction included, or null.
+
+**Parameters**
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `element` | [JsonElement](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
+| `name` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
+
+**Returns:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonValues.cs#L83)
 
 <a id="Vercel_AI_ProviderUtils_JsonValues_GetString_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonValues_GetString_System_Text_Json_JsonElement_System_String_"></a>
@@ -156,7 +180,7 @@ Reads a string property, or null.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonValues.cs#L46)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonValues.cs#L50)
 
 <a id="Vercel_AI_ProviderUtils_JsonValues_IsJsonArray_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonValues_IsJsonArray_System_Object_"></a>
@@ -181,7 +205,7 @@ Maps to `isJSONArray`. An array is not a JSON object here, unlike the JavaScript
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonValues.cs#L253)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonValues.cs#L266)
 
 <a id="Vercel_AI_ProviderUtils_JsonValues_IsJsonArray_System_Text_Json_JsonElement_"></a>
 
@@ -203,7 +227,7 @@ True when `value` is a JSON array. Maps to `isJSONArray`.
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonValues.cs#L285)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonValues.cs#L298)
 
 <a id="Vercel_AI_ProviderUtils_JsonValues_IsJsonObject_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonValues_IsJsonObject_System_Object_"></a>
@@ -230,7 +254,7 @@ an array element is not an object.
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonValues.cs#L297)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonValues.cs#L310)
 
 <a id="Vercel_AI_ProviderUtils_JsonValues_IsJsonObject_System_Text_Json_JsonElement_"></a>
 
@@ -252,7 +276,7 @@ True when `value` is a JSON object. Maps to `isJSONObject`.
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonValues.cs#L359)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonValues.cs#L372)
 
 <a id="Vercel_AI_ProviderUtils_JsonValues_IsJsonValue_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonValues_IsJsonValue_System_Object_"></a>
@@ -277,7 +301,7 @@ a JSON value unless it is [Undefined](https://learn.microsoft.com/dotnet/api/sys
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonValues.cs#L164)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonValues.cs#L177)
 
 <a id="Vercel_AI_ProviderUtils_JsonValues_IsJsonValue_System_Text_Json_JsonElement_"></a>
 
@@ -299,7 +323,7 @@ True when `value` is a JSON value. Maps to `isJSONValue`.
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonValues.cs#L243)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/JsonValues.cs#L256)
 
 <a id="Vercel_AI_ProviderUtils_JsonValues_ParseOrEmpty_"></a>
 <a id="Vercel_AI_ProviderUtils_JsonValues_ParseOrEmpty_System_String_"></a>

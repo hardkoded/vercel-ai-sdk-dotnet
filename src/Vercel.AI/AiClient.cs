@@ -118,12 +118,9 @@ public interface IAiClient
         CancellationToken cancellationToken = default
     );
 
-    /// <summary>Uploads a file through <paramref name="store"/>.</summary>
-    Task<UploadedFile> UploadFileAsync(
-        IFileStore store,
-        string fileName,
-        byte[] data,
-        string mediaType,
+    /// <summary>Uploads a file. Calls <see cref="Operations.UploadFile.UploadFileAsync"/>.</summary>
+    Task<Operations.UploadFileResult> UploadFileAsync(
+        Operations.UploadFileRequest request,
         CancellationToken cancellationToken = default
     );
 
@@ -906,20 +903,12 @@ public sealed class AiClient : IAiClient
     }
 
     /// <inheritdoc />
-    public Task<UploadedFile> UploadFileAsync(
-        IFileStore store,
-        string fileName,
-        byte[] data,
-        string mediaType,
+    public Task<Operations.UploadFileResult> UploadFileAsync(
+        Operations.UploadFileRequest request,
         CancellationToken cancellationToken = default
     )
     {
-        if (store is null)
-        {
-            throw new ArgumentNullException(nameof(store));
-        }
-
-        return store.UploadFileAsync(fileName, data, mediaType, cancellationToken);
+        return Operations.UploadFile.UploadFileAsync(request, cancellationToken);
     }
 
     /// <inheritdoc />

@@ -162,7 +162,7 @@ Maps to `APICallError.data`. Named `ErrorData` because [Data](https://learn.micr
 
 **Value:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/Errors.cs#L104)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/Errors.cs#L116)
 
 <a id="Vercel_AI_Provider_ApiException_ErrorName_"></a>
 <a id="Vercel_AI_Provider_ApiException_ErrorName"></a>
@@ -196,7 +196,7 @@ True when the call can be retried. Defaults to 408, 409, 429, and 500 and above,
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/Errors.cs#L119)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/Errors.cs#L131)
 
 <a id="Vercel_AI_Provider_ApiException_RequestBodyValues_"></a>
 <a id="Vercel_AI_Provider_ApiException_RequestBodyValues"></a>
@@ -247,7 +247,7 @@ Response headers, when the handler had them.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/Errors.cs#L98)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/Errors.cs#L110)
 
 <a id="Vercel_AI_Provider_ApiException_StatusCode_"></a>
 <a id="Vercel_AI_Provider_ApiException_StatusCode"></a>
@@ -306,7 +306,7 @@ Reads a response header, ignoring case.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/Errors.cs#L134)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/Errors.cs#L146)
 
 <a id="Vercel_AI_Provider_ApiException_IsInstance_"></a>
 <a id="Vercel_AI_Provider_ApiException_IsInstance_System_Object_"></a>
@@ -329,4 +329,4 @@ Returns whether `error` is an API exception. Maps to `APICallError.isInstance`.
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/Errors.cs#L128)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Provider/Errors.cs#L140)

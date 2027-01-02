@@ -23,7 +23,7 @@ Streams a transcript. Maps to `streamTranscription`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L1569)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L1574)
 
 ## Methods
 
@@ -49,4 +49,4 @@ Starts a transcription stream. `doStream` is invoked immediately.
 
 **Returns:** [StreamTranscriptionResult](/api/Vercel.AI.Operations/StreamTranscriptionResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L1572)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Transcribe.cs#L1577)

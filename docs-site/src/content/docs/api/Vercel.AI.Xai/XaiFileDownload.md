@@ -1,6 +1,6 @@
 ---
 title: "XaiFileDownload"
-description: "Downloaded xAI file bytes."
+description: "A downloaded xAI file."
 editUrl: false
 prev: false
 next: false
@@ -19,7 +19,7 @@ public sealed class XaiFileDownload
 ```
 
 
-Downloaded xAI file bytes.
+A downloaded xAI file.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
@@ -62,7 +62,7 @@ public Stream Content { get; }
 ```
 
 
-File contents.
+File contents. Dispose the stream to release the response.
 
 **Value:** [Stream](https://learn.microsoft.com/dotnet/api/system.io.stream)
 

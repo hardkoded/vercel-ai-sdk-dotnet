@@ -28,13 +28,13 @@ Result of an xAI file upload or metadata read.
 ## Constructors
 
 <a id="Vercel_AI_Xai_XaiFileResult__ctor_"></a>
-<a id="Vercel_AI_Xai_XaiFileResult__ctor_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__Vercel_AI_Xai_XaiFileMetadata_System_String_System_String_System_Nullable_System_Int64__System_Nullable_System_DateTimeOffset__System_Nullable_System_DateTimeOffset__"></a>
+<a id="Vercel_AI_Xai_XaiFileResult__ctor_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__Vercel_AI_Xai_XaiFileMetadata_System_String_System_String_System_Nullable_System_Double__System_Nullable_System_DateTimeOffset__System_Nullable_System_DateTimeOffset__"></a>
 
-### `XaiFileResult(IReadOnlyDictionary<string, string>, XaiFileMetadata, string?, string?, long?, DateTimeOffset?, DateTimeOffset?)`
+### `XaiFileResult(IReadOnlyDictionary<string, string>, XaiFileMetadata, string?, string?, double?, DateTimeOffset?, DateTimeOffset?)`
 
 
 ```csharp
-public XaiFileResult(IReadOnlyDictionary<string, string> providerReference, XaiFileMetadata metadata, string? fileName, string? mediaType, long? byteSize, DateTimeOffset? createdAt, DateTimeOffset? expiresAt)
+public XaiFileResult(IReadOnlyDictionary<string, string> providerReference, XaiFileMetadata metadata, string? fileName, string? mediaType, double? byteSize, DateTimeOffset? createdAt, DateTimeOffset? expiresAt)
 ```
 
 
@@ -48,7 +48,7 @@ Creates a file result.
 | `metadata` | [XaiFileMetadata](/api/Vercel.AI.Xai/XaiFileMetadata/) |  |
 | `fileName` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `mediaType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-| `byteSize` | [long?](https://learn.microsoft.com/dotnet/api/system.int64) |  |
+| `byteSize` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
 | `createdAt` | [DateTimeOffset?](https://learn.microsoft.com/dotnet/api/system.datetimeoffset) |  |
 | `expiresAt` | [DateTimeOffset?](https://learn.microsoft.com/dotnet/api/system.datetimeoffset) |  |
 
@@ -63,13 +63,13 @@ Creates a file result.
 
 
 ```csharp
-public long? ByteSize { get; }
+public double? ByteSize { get; }
 ```
 
 
 Size in bytes, when the response includes it.
 
-**Value:** [long?](https://learn.microsoft.com/dotnet/api/system.int64)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L130)
 

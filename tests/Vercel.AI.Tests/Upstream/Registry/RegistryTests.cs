@@ -734,7 +734,7 @@ public sealed class RegistryTests
 
         public List<string> Requests { get; } = new();
 
-        public IFileStore? Files { get; set; }
+        public Vercel.AI.Operations.IFileStore? Files { get; set; }
 
         public Vercel.AI.Operations.ISkillStore? Skills { get; set; }
 
@@ -756,7 +756,7 @@ public sealed class RegistryTests
 
         public override IVideoModel VideoModel(string modelId) => Get<IVideoModel>(modelId)!;
 
-        public override IFileStore? FileStore() => Files ?? base.FileStore();
+        public override Vercel.AI.Operations.IFileStore? FileStore() => Files ?? base.FileStore();
 
         public override Vercel.AI.Operations.ISkillStore? SkillStore() =>
             Skills ?? base.SkillStore();
@@ -884,12 +884,12 @@ public sealed class RegistryTests
         ) => throw new NotSupportedException();
     }
 
-    private sealed class FakeStore : IFileStore, Vercel.AI.Operations.ISkillStore
+    private sealed class FakeStore
+        : Vercel.AI.Operations.IFileStore,
+            Vercel.AI.Operations.ISkillStore
     {
-        public Task<UploadedFile> UploadFileAsync(
-            string fileName,
-            byte[] data,
-            string mediaType,
+        public Task<Vercel.AI.Operations.UploadFileModelResult> UploadFileAsync(
+            Vercel.AI.Operations.UploadFileCall call,
             CancellationToken cancellationToken
         ) => throw new NotSupportedException();
 

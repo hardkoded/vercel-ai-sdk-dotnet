@@ -23,7 +23,7 @@ Runs a tool delegate and reports preliminary and final outputs.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderValues.cs#L562)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderValues.cs#L588)
 
 ## Methods
 
@@ -54,7 +54,7 @@ Yields one final step from a single result.
 
 **Returns:** [IAsyncEnumerable&lt;ToolExecution.ToolStep&lt;T&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderValues.cs#L602)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderValues.cs#L628)
 
 <a id="Vercel_AI_ProviderUtils_ToolExecution_ExecuteStreamAsync_"></a>
 <a id="Vercel_AI_ProviderUtils_ToolExecution_ExecuteStreamAsync__1_System_Collections_Generic_IAsyncEnumerable___0__System_Threading_CancellationToken_"></a>
@@ -84,7 +84,7 @@ Yields each streamed value as preliminary, then repeats the last value as final.
 
 **Returns:** [IAsyncEnumerable&lt;ToolExecution.ToolStep&lt;T&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderValues.cs#L614)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderValues.cs#L640)
 
 <a id="Vercel_AI_ProviderUtils_ToolExecution_IsExecutable_"></a>
 <a id="Vercel_AI_ProviderUtils_ToolExecution_IsExecutable_System_Delegate_"></a>
@@ -107,7 +107,7 @@ True when `execute` is present.
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderValues.cs#L582)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderValues.cs#L608)
 
 <a id="Vercel_AI_ProviderUtils_ToolExecution_IsExecutable_Vercel_AI_Tool_"></a>
 
@@ -130,4 +130,4 @@ True when `tool` exposes an execute function: [Execute](/api/Vercel.AI/Tool/#Ver
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderValues.cs#L591)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderValues.cs#L617)

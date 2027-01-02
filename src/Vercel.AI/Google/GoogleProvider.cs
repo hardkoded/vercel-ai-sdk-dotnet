@@ -163,7 +163,7 @@ public class GoogleProvider
     }
 
     /// <inheritdoc />
-    public override Provider.IFileStore FileStore()
+    public override Operations.IFileStore? FileStore()
     {
         return Files();
     }

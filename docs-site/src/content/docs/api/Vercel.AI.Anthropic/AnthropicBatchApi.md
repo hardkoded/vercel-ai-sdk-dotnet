@@ -121,7 +121,7 @@ Cancels a batch.
 
 **Returns:** [Task&lt;BatchCancelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicBatchApi.cs#L233)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicBatchApi.cs#L203)
 
 <a id="Vercel_AI_Anthropic_AnthropicBatchApi_DoGetResultsAsync_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicBatchApi_DoGetResultsAsync_Vercel_AI_Operations_BatchOperationCall_System_Threading_CancellationToken_"></a>
@@ -136,6 +136,9 @@ public override Task<IAsyncEnumerable<BatchItem>> DoGetResultsAsync(BatchOperati
 
 Opens the result stream. Errors found while opening, such as a batch that is not complete, throw from the task.
 Errors found while reading, such as a malformed row, throw from the stream.
+Results that are cancelled before the first read get one enumerator that is disposed without being moved. A
+sequence that already holds a resource, such as an HTTP response, releases it in that disposal. A C# iterator
+does not: disposing one that never started runs none of its code.
 
 **Parameters**
 
@@ -146,7 +149,7 @@ Errors found while reading, such as a malformed row, throw from the stream.
 
 **Returns:** [Task&lt;IAsyncEnumerable&lt;BatchItem&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicBatchApi.cs#L490)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicBatchApi.cs#L457)
 
 <a id="Vercel_AI_Anthropic_AnthropicBatchApi_DoGetStatusAsync_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicBatchApi_DoGetStatusAsync_Vercel_AI_Operations_BatchOperationCall_System_Threading_CancellationToken_"></a>
@@ -170,7 +173,7 @@ Reads status.
 
 **Returns:** [Task&lt;BatchStatus&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicBatchApi.cs#L221)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicBatchApi.cs#L191)
 
 <a id="Vercel_AI_Anthropic_AnthropicBatchApi_DoListAsync_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicBatchApi_DoListAsync_Vercel_AI_Operations_BatchOperationCall_System_Threading_CancellationToken_"></a>
@@ -194,7 +197,7 @@ Lists batches. The implementation is invoked on this instance.
 
 **Returns:** [Task&lt;BatchListResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicBatchApi.cs#L247)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicBatchApi.cs#L216)
 
 <a id="Vercel_AI_Anthropic_AnthropicBatchApi_DoStartAsync_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicBatchApi_DoStartAsync_Vercel_AI_Operations_BatchOperationCall_System_Threading_CancellationToken_"></a>

@@ -21,7 +21,7 @@ public readonly struct EnrichedStreamPart
 
 A stream part with the partial output that it produces, as the element transform reads it. Maps to `EnrichedStreamPart`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L3712)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L3711)
 
 ## Constructors
 
@@ -45,7 +45,7 @@ Creates a chunk of `part` and the partial output that it produces.
 | `part` | [TextStreamPart](/api/Vercel.AI/TextStreamPart/) |  |
 | `partialOutput` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L3717)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L3716)
 
 ## Properties
 
@@ -64,7 +64,7 @@ The stream part of the chunk. Maps to `part`.
 
 **Value:** [TextStreamPart](/api/Vercel.AI/TextStreamPart/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L3724)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L3723)
 
 <a id="Vercel_AI_EnrichedStreamPart_PartialOutput_"></a>
 <a id="Vercel_AI_EnrichedStreamPart_PartialOutput"></a>
@@ -81,4 +81,4 @@ The partial output of the chunk, if any. Maps to `partialOutput`.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L3729)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L3728)

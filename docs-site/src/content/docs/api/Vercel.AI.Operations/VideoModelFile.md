@@ -23,7 +23,7 @@ A file or URL passed to a video model.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L16)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L17)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Base64 text when the file was created with [FromBase64(string, string)](#Vercel_
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L56)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L57)
 
 <a id="Vercel_AI_Operations_VideoModelFile_Data_"></a>
 <a id="Vercel_AI_Operations_VideoModelFile_Data"></a>
@@ -59,7 +59,7 @@ Bytes. Decoded from [Base64](#Vercel_AI_Operations_VideoModelFile_Base64) when t
 
 **Value:** [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L54)
 
 <a id="Vercel_AI_Operations_VideoModelFile_MediaType_"></a>
 <a id="Vercel_AI_Operations_VideoModelFile_MediaType"></a>
@@ -76,7 +76,7 @@ Media type.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L59)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L60)
 
 <a id="Vercel_AI_Operations_VideoModelFile_ProviderOptions_"></a>
 <a id="Vercel_AI_Operations_VideoModelFile_ProviderOptions"></a>
@@ -93,7 +93,7 @@ Provider options for this file, keyed by provider id.
 
 **Value:** [IReadOnlyDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L62)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L63)
 
 <a id="Vercel_AI_Operations_VideoModelFile_Type_"></a>
 <a id="Vercel_AI_Operations_VideoModelFile_Type"></a>
@@ -110,7 +110,7 @@ public string Type { get; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L47)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L48)
 
 <a id="Vercel_AI_Operations_VideoModelFile_Url_"></a>
 <a id="Vercel_AI_Operations_VideoModelFile_Url"></a>
@@ -127,7 +127,7 @@ URL.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L51)
 
 ## Methods
 
@@ -153,7 +153,7 @@ Creates a file from base64 text. Providers that send base64 pass the text unchan
 
 **Returns:** [VideoModelFile](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L33)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L34)
 
 <a id="Vercel_AI_Operations_VideoModelFile_FromFile_"></a>
 <a id="Vercel_AI_Operations_VideoModelFile_FromFile_System_Byte___System_String_"></a>
@@ -177,7 +177,7 @@ Creates a binary file.
 
 **Returns:** [VideoModelFile](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L27)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L28)
 
 <a id="Vercel_AI_Operations_VideoModelFile_FromUrl_"></a>
 <a id="Vercel_AI_Operations_VideoModelFile_FromUrl_System_String_System_String_"></a>
@@ -201,4 +201,4 @@ Creates a URL file.
 
 **Returns:** [VideoModelFile](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L21)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateVideo.cs#L22)

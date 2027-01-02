@@ -23,18 +23,18 @@ Provider upload result.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L104)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L89)
 
 ## Constructors
 
 <a id="Vercel_AI_Operations_UploadFileModelResult__ctor_"></a>
-<a id="Vercel_AI_Operations_UploadFileModelResult__ctor_Vercel_AI_Operations_ProviderFileReference_System_String_System_String_System_Nullable_System_Int64__System_Nullable_System_DateTime__System_Nullable_System_DateTime__System_Nullable_System_Text_Json_JsonElement__System_Collections_Generic_IReadOnlyList_Vercel_AI_Operations_OperationWarning__"></a>
+<a id="Vercel_AI_Operations_UploadFileModelResult__ctor_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_String_System_String_System_Nullable_System_Double__System_Nullable_System_DateTime__System_Nullable_System_DateTime__System_Nullable_System_Text_Json_JsonElement__System_Collections_Generic_IReadOnlyList_Vercel_AI_Operations_OperationWarning__"></a>
 
-### `UploadFileModelResult(ProviderFileReference, string?, string?, long?, DateTime?, DateTime?, JsonElement?, IReadOnlyList<OperationWarning>?)`
+### `UploadFileModelResult(IReadOnlyDictionary<string, string>, string?, string?, double?, DateTime?, DateTime?, JsonElement?, IReadOnlyList<OperationWarning>?)`
 
 
 ```csharp
-public UploadFileModelResult(ProviderFileReference providerReference, string? mediaType = null, string? filename = null, long? byteSize = null, DateTime? createdAt = null, DateTime? expiresAt = null, JsonElement? providerMetadata = null, IReadOnlyList<OperationWarning>? warnings = null)
+public UploadFileModelResult(IReadOnlyDictionary<string, string> providerReference, string? mediaType = null, string? filename = null, double? byteSize = null, DateTime? createdAt = null, DateTime? expiresAt = null, JsonElement? providerMetadata = null, IReadOnlyList<OperationWarning>? warnings = null)
 ```
 
 
@@ -44,16 +44,16 @@ Creates a provider result.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `providerReference` | [ProviderFileReference](/api/Vercel.AI.Operations/ProviderFileReference/) |  |
+| `providerReference` | [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) |  |
 | `mediaType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `filename` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-| `byteSize` | [long?](https://learn.microsoft.com/dotnet/api/system.int64) |  |
+| `byteSize` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
 | `createdAt` | [DateTime?](https://learn.microsoft.com/dotnet/api/system.datetime) |  |
 | `expiresAt` | [DateTime?](https://learn.microsoft.com/dotnet/api/system.datetime) |  |
 | `providerMetadata` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 | `warnings` | [IReadOnlyList&lt;OperationWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L107)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L92)
 
 ## Properties
 
@@ -64,15 +64,15 @@ Creates a provider result.
 
 
 ```csharp
-public long? ByteSize { get; }
+public double? ByteSize { get; }
 ```
 
 
 Byte size.
 
-**Value:** [long?](https://learn.microsoft.com/dotnet/api/system.int64)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L138)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L123)
 
 <a id="Vercel_AI_Operations_UploadFileModelResult_CreatedAt_"></a>
 <a id="Vercel_AI_Operations_UploadFileModelResult_CreatedAt"></a>
@@ -89,7 +89,7 @@ Creation time.
 
 **Value:** [DateTime?](https://learn.microsoft.com/dotnet/api/system.datetime)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L141)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L126)
 
 <a id="Vercel_AI_Operations_UploadFileModelResult_ExpiresAt_"></a>
 <a id="Vercel_AI_Operations_UploadFileModelResult_ExpiresAt"></a>
@@ -106,7 +106,7 @@ Expiry time.
 
 **Value:** [DateTime?](https://learn.microsoft.com/dotnet/api/system.datetime)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L144)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L129)
 
 <a id="Vercel_AI_Operations_UploadFileModelResult_Filename_"></a>
 <a id="Vercel_AI_Operations_UploadFileModelResult_Filename"></a>
@@ -123,7 +123,7 @@ Filename reported by the provider.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L135)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L120)
 
 <a id="Vercel_AI_Operations_UploadFileModelResult_MediaType_"></a>
 <a id="Vercel_AI_Operations_UploadFileModelResult_MediaType"></a>
@@ -140,7 +140,7 @@ Media type reported by the provider.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L132)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L117)
 
 <a id="Vercel_AI_Operations_UploadFileModelResult_ProviderMetadata_"></a>
 <a id="Vercel_AI_Operations_UploadFileModelResult_ProviderMetadata"></a>
@@ -157,7 +157,7 @@ Provider metadata.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L147)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L132)
 
 <a id="Vercel_AI_Operations_UploadFileModelResult_ProviderReference_"></a>
 <a id="Vercel_AI_Operations_UploadFileModelResult_ProviderReference"></a>
@@ -166,15 +166,15 @@ Provider metadata.
 
 
 ```csharp
-public ProviderFileReference ProviderReference { get; }
+public IReadOnlyDictionary<string, string> ProviderReference { get; }
 ```
 
 
-Provider reference.
+Maps a provider name, such as `openai`, to the file id at that provider.
 
-**Value:** [ProviderFileReference](/api/Vercel.AI.Operations/ProviderFileReference/)
+**Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L129)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L114)
 
 <a id="Vercel_AI_Operations_UploadFileModelResult_Warnings_"></a>
 <a id="Vercel_AI_Operations_UploadFileModelResult_Warnings"></a>
@@ -191,4 +191,4 @@ Warnings.
 
 **Value:** [IReadOnlyList&lt;OperationWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L150)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L135)

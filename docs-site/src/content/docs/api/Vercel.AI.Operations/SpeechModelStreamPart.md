@@ -23,7 +23,7 @@ A part emitted by a streaming speech model. Maps to `SpeechModelV4StreamPart`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L144)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L145)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Raw audio bytes of an `audio` chunk.
 
 **Value:** [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L156)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L157)
 
 <a id="Vercel_AI_Operations_SpeechModelStreamPart_AudioBase64_"></a>
 <a id="Vercel_AI_Operations_SpeechModelStreamPart_AudioBase64"></a>
@@ -59,7 +59,7 @@ Base64-encoded raw audio bytes of an `audio` chunk. Used when [Audio](#Vercel_AI
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L159)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L160)
 
 <a id="Vercel_AI_Operations_SpeechModelStreamPart_AudioFormat_"></a>
 <a id="Vercel_AI_Operations_SpeechModelStreamPart_AudioFormat"></a>
@@ -76,7 +76,7 @@ Format of an `audio` chunk.
 
 **Value:** [SpeechAudioFormat](/api/Vercel.AI.Operations/SpeechAudioFormat/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L162)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L163)
 
 <a id="Vercel_AI_Operations_SpeechModelStreamPart_Body_"></a>
 <a id="Vercel_AI_Operations_SpeechModelStreamPart_Body"></a>
@@ -93,7 +93,7 @@ Response body of a `response-metadata` part.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L177)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L178)
 
 <a id="Vercel_AI_Operations_SpeechModelStreamPart_Error_"></a>
 <a id="Vercel_AI_Operations_SpeechModelStreamPart_Error"></a>
@@ -110,7 +110,7 @@ Non-fatal error of an `error` part. The stream continues.
 
 **Value:** [Exception](https://learn.microsoft.com/dotnet/api/system.exception)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L186)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L187)
 
 <a id="Vercel_AI_Operations_SpeechModelStreamPart_Headers_"></a>
 <a id="Vercel_AI_Operations_SpeechModelStreamPart_Headers"></a>
@@ -127,7 +127,7 @@ Response headers of a `response-metadata` part.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L174)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L175)
 
 <a id="Vercel_AI_Operations_SpeechModelStreamPart_Id_"></a>
 <a id="Vercel_AI_Operations_SpeechModelStreamPart_Id"></a>
@@ -144,7 +144,7 @@ Optional provider identifier for an `audio` chunk.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L153)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L154)
 
 <a id="Vercel_AI_Operations_SpeechModelStreamPart_ModelId_"></a>
 <a id="Vercel_AI_Operations_SpeechModelStreamPart_ModelId"></a>
@@ -161,7 +161,7 @@ Response model id of a `response-metadata` part.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L171)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L172)
 
 <a id="Vercel_AI_Operations_SpeechModelStreamPart_ProviderMetadata_"></a>
 <a id="Vercel_AI_Operations_SpeechModelStreamPart_ProviderMetadata"></a>
@@ -178,7 +178,7 @@ Provider metadata of an `audio` or `finish` part.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L165)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L166)
 
 <a id="Vercel_AI_Operations_SpeechModelStreamPart_RawValue_"></a>
 <a id="Vercel_AI_Operations_SpeechModelStreamPart_RawValue"></a>
@@ -195,7 +195,7 @@ Raw provider chunk of a `raw` part.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L183)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L184)
 
 <a id="Vercel_AI_Operations_SpeechModelStreamPart_Timestamp_"></a>
 <a id="Vercel_AI_Operations_SpeechModelStreamPart_Timestamp"></a>
@@ -212,7 +212,7 @@ Response timestamp of a `response-metadata` part.
 
 **Value:** [DateTime?](https://learn.microsoft.com/dotnet/api/system.datetime)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L168)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L169)
 
 <a id="Vercel_AI_Operations_SpeechModelStreamPart_Type_"></a>
 <a id="Vercel_AI_Operations_SpeechModelStreamPart_Type"></a>
@@ -229,7 +229,7 @@ Part type: `stream-start`, `audio`, `response-metadata`, `finish`, `raw`, or `er
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L147)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L148)
 
 <a id="Vercel_AI_Operations_SpeechModelStreamPart_Usage_"></a>
 <a id="Vercel_AI_Operations_SpeechModelStreamPart_Usage"></a>
@@ -246,7 +246,7 @@ Usage of a `finish` part.
 
 **Value:** [SpeechStreamUsage](/api/Vercel.AI.Operations/SpeechStreamUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L180)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L181)
 
 <a id="Vercel_AI_Operations_SpeechModelStreamPart_Warnings_"></a>
 <a id="Vercel_AI_Operations_SpeechModelStreamPart_Warnings"></a>
@@ -263,4 +263,4 @@ Warnings carried by `stream-start`.
 
 **Value:** [IReadOnlyList&lt;OperationWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L150)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/StreamSpeech.cs#L151)

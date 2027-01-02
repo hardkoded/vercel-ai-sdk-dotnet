@@ -28,13 +28,13 @@ Token usage converted from Gemini `usageMetadata`.
 ## Constructors
 
 <a id="Vercel_AI_Google_GoogleTokenUsage__ctor_"></a>
-<a id="Vercel_AI_Google_GoogleTokenUsage__ctor_System_Int32_System_Int32_System_Int32_System_Int32_System_Int32_System_Int32_System_Nullable_System_Text_Json_JsonElement__"></a>
+<a id="Vercel_AI_Google_GoogleTokenUsage__ctor_System_Double_System_Double_System_Double_System_Double_System_Double_System_Double_System_Nullable_System_Text_Json_JsonElement__"></a>
 
-### GoogleTokenUsage(int, int, int, int, int, int, JsonElement?)
+### GoogleTokenUsage(double, double, double, double, double, double, JsonElement?)
 
 
 ```csharp
-public GoogleTokenUsage(int inputTotal, int noCache, int cacheRead, int outputTotal, int text, int reasoning, JsonElement? raw)
+public GoogleTokenUsage(double inputTotal, double noCache, double cacheRead, double outputTotal, double text, double reasoning, JsonElement? raw)
 ```
 
 
@@ -44,12 +44,12 @@ Creates converted usage. [CacheWrite](#Vercel_AI_Google_GoogleTokenUsage_CacheWr
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `inputTotal` | [int](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `noCache` | [int](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `cacheRead` | [int](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `outputTotal` | [int](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `text` | [int](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `reasoning` | [int](https://learn.microsoft.com/dotnet/api/system.int32) |  |
+| `inputTotal` | [double](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `noCache` | [double](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `cacheRead` | [double](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `outputTotal` | [double](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `text` | [double](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `reasoning` | [double](https://learn.microsoft.com/dotnet/api/system.double) |  |
 | `raw` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleUsage.cs#L17)
@@ -63,13 +63,13 @@ Creates converted usage. [CacheWrite](#Vercel_AI_Google_GoogleTokenUsage_CacheWr
 
 
 ```csharp
-public int CacheRead { get; }
+public double CacheRead { get; }
 ```
 
 
 Cached content tokens.
 
-**Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleUsage.cs#L43)
 
@@ -80,13 +80,13 @@ Cached content tokens.
 
 
 ```csharp
-public int? CacheWrite { get; }
+public double? CacheWrite { get; }
 ```
 
 
 Always null. Gemini does not report cache writes.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleUsage.cs#L46)
 
@@ -97,13 +97,13 @@ Always null. Gemini does not report cache writes.
 
 
 ```csharp
-public int InputTotal { get; }
+public double InputTotal { get; }
 ```
 
 
 Prompt tokens plus tool-use prompt tokens.
 
-**Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleUsage.cs#L37)
 
@@ -114,13 +114,13 @@ Prompt tokens plus tool-use prompt tokens.
 
 
 ```csharp
-public int NoCache { get; }
+public double NoCache { get; }
 ```
 
 
 Input tokens that were not served from cache.
 
-**Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleUsage.cs#L40)
 
@@ -131,13 +131,13 @@ Input tokens that were not served from cache.
 
 
 ```csharp
-public int OutputTotal { get; }
+public double OutputTotal { get; }
 ```
 
 
 Candidate tokens plus thought tokens.
 
-**Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleUsage.cs#L52)
 
@@ -165,13 +165,13 @@ The original usage object.
 
 
 ```csharp
-public int Reasoning { get; }
+public double Reasoning { get; }
 ```
 
 
 Thought tokens.
 
-**Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleUsage.cs#L58)
 
@@ -182,13 +182,13 @@ Thought tokens.
 
 
 ```csharp
-public int Text { get; }
+public double Text { get; }
 ```
 
 
 Candidate tokens.
 
-**Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleUsage.cs#L55)
 

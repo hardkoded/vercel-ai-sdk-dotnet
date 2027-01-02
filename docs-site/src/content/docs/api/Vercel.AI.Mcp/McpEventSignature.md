@@ -23,7 +23,7 @@ Standard Webhooks v1 signing of MCP event deliveries. Maps to `mcp-event-signatu
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventSignature.cs#L14)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventSignature.cs#L15)
 
 ## Methods
 
@@ -42,7 +42,7 @@ Creates a signing secret: `whsec_` and 32 random bytes in base64. Maps to `creat
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventSignature.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventSignature.cs#L30)
 
 <a id="Vercel_AI_Mcp_McpEventSignature_DecodeMcpEventSecret_"></a>
 <a id="Vercel_AI_Mcp_McpEventSignature_DecodeMcpEventSecret_System_String_"></a>
@@ -65,7 +65,7 @@ Decodes a signing secret into its 24 to 64 random bytes. Maps to `decodeMCPEvent
 
 **Returns:** [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventSignature.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventSignature.cs#L39)
 
 <a id="Vercel_AI_Mcp_McpEventSignature_VerifyMcpEventSignature_"></a>
 <a id="Vercel_AI_Mcp_McpEventSignature_VerifyMcpEventSignature_System_Net_Http_Headers_HttpHeaders_System_Byte___System_String_System_Nullable_System_DateTimeOffset__"></a>
@@ -91,4 +91,4 @@ Authenticates the exact body bytes of a delivery. Maps to `verifyMCPEventSignatu
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventSignature.cs#L65)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/McpEventSignature.cs#L66)

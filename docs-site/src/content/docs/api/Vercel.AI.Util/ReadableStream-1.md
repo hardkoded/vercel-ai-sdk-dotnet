@@ -29,7 +29,7 @@ Pull-based readable stream. Supports enqueue, close, error, backpressure via pul
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L154)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L169)
 
 ## Constructors
 
@@ -44,7 +44,9 @@ public ReadableStream(Action<ReadableStreamController<T>>? start = null, Func<Re
 ```
 
 
-Creates a stream. `start` runs before the constructor returns.
+Creates a stream. `start` runs before the constructor returns. As a web stream with a high-water
+mark of 1, the stream then calls `pull` while no chunk is queued, also before the first read. The
+first call is made on the thread pool.
 
 **Parameters**
 
@@ -54,7 +56,7 @@ Creates a stream. `start` runs before the constructor returns.
 | `pull` | [Func&lt;ReadableStreamController&lt;T&gt;, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-2) |  |
 | `cancel` | [Func&lt;object, Task&gt;](https://learn.microsoft.com/dotnet/api/system.func-2) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L172)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L193)
 
 ## Properties
 
@@ -73,7 +75,7 @@ Whether a reader currently holds the lock.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L188)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L248)
 
 ## Methods
 
@@ -88,8 +90,10 @@ public Task CancelAsync(object? reason = null)
 ```
 
 
-Cancels the stream. Throws when a reader holds the lock. `reason` is passed to the source's cancel callback.
+Cancels the stream and discards the chunks that are still queued. Throws when a reader holds the lock.
+`reason` is passed to the source's cancel callback.
 The task fails with the error of that callback. The stream is cancelled either way.
+The task of an errored stream fails with the error of the stream, and the callback does not run.
 
 **Parameters**
 
@@ -99,7 +103,7 @@ The task fails with the error of that callback. The stream is cancelled either w
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L218)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L304)
 
 <a id="Vercel_AI_Util_ReadableStream_1_From_"></a>
 <a id="Vercel_AI_Util_ReadableStream_1_From_System_Collections_Generic_IAsyncEnumerable__0__"></a>
@@ -124,7 +128,7 @@ Mirrors `ReadableStream.from`.
 
 **Returns:** [ReadableStream&lt;T&gt;](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L343)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L703)
 
 <a id="Vercel_AI_Util_ReadableStream_1_FromArray_"></a>
 <a id="Vercel_AI_Util_ReadableStream_1_FromArray_System_Collections_Generic_IReadOnlyList__0__"></a>
@@ -147,7 +151,7 @@ A stream that emits `values` and then closes.
 
 **Returns:** [ReadableStream&lt;T&gt;](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L524)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L884)
 
 <a id="Vercel_AI_Util_ReadableStream_1_GetReader_"></a>
 <a id="Vercel_AI_Util_ReadableStream_1_GetReader"></a>
@@ -164,7 +168,7 @@ Locks the stream and returns its reader.
 
 **Returns:** `ReadableStreamReader&lt;T&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L200)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L284)
 
 <a id="Vercel_AI_Util_ReadableStream_1_Tee_"></a>
 <a id="Vercel_AI_Util_ReadableStream_1_Tee"></a>
@@ -177,12 +181,14 @@ public (ReadableStream<T> First, ReadableStream<T> Second) Tee()
 ```
 
 
-Splits this stream into two branches that receive every chunk. The stream is locked, and cancelled once both branches are cancelled.
+Splits this stream into two branches that receive every chunk. The stream is locked, and cancelled once both branches
+are cancelled, with an array of the two reasons. The cancel of a branch ends when that source cancel ends, or when this
+stream fails or is read to its end first, so the first cancel waits for the other branch.
 Mirrors `ReadableStream.tee()`.
 
 **Returns:** `(ReadableStream&lt;T&gt; First, ReadableStream&lt;T&gt; Second)`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L271)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L540)
 
 <a id="Vercel_AI_Util_ReadableStream_1_ToArrayAsync_"></a>
 <a id="Vercel_AI_Util_ReadableStream_1_ToArrayAsync"></a>
@@ -199,4 +205,4 @@ Reads every chunk into a list.
 
 **Returns:** [Task&lt;List&lt;T&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L238)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L324)

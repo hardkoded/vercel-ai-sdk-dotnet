@@ -315,6 +315,22 @@ public const string NaceAiDrexMaxV2 = "nace-ai/drex-max-v2"
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L63)
 
+<a id="Vercel_AI_Gateway_GatewayDecisionModelId_NaceAiDrexMaxV25"></a>
+
+### NaceAiDrexMaxV25
+
+
+```csharp
+public const string NaceAiDrexMaxV25 = "nace-ai/drex-max-v2.5"
+```
+
+
+`nace-ai/drex-max-v2.5`.
+
+**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L66)
+
 <a id="Vercel_AI_Gateway_GatewayDecisionModelId_OpenaiGpt6LunaDecisions"></a>
 
 ### OpenaiGpt6LunaDecisions
@@ -329,7 +345,7 @@ public const string OpenaiGpt6LunaDecisions = "openai/gpt-6-luna-decisions"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L69)
 
 <a id="Vercel_AI_Gateway_GatewayDecisionModelId_ParallelParallelDecisionsFast"></a>
 
@@ -342,22 +358,6 @@ public const string ParallelParallelDecisionsFast = "parallel/parallel-decisions
 
 
 `parallel/parallel-decisions-fast`.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayDecisionModelSettings.cs#L69)
-
-<a id="Vercel_AI_Gateway_GatewayDecisionModelId_PerplexityPplxDeciderFlashV12"></a>
-
-### PerplexityPplxDeciderFlashV12
-
-
-```csharp
-public const string PerplexityPplxDeciderFlashV12 = "perplexity/pplx-decider-flash-v1.2"
-```
-
-
-`perplexity/pplx-decider-flash-v1.2`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 

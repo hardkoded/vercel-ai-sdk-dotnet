@@ -353,6 +353,12 @@ public sealed class GoogleVertexProvider : GoogleProvider
         return new GoogleVertexProvider(client, options);
     }
 
+    /// <summary>Returns null: the Vertex provider has no Files API.</summary>
+    public override Operations.IFileStore? FileStore()
+    {
+        return null;
+    }
+
     /// <summary>Throws because the JavaScript provider function rejects <c>new</c>.</summary>
     public ILanguageModel New(string modelId)
     {

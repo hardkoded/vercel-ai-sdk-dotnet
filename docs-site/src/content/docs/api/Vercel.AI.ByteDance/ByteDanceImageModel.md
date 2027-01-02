@@ -50,7 +50,7 @@ Creates a model. `clock` sets the response timestamp.
 | `modelId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `clock` | [Func&lt;DateTimeOffset&gt;](https://learn.microsoft.com/dotnet/api/system.func-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModel.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModel.cs#L58)
 
 ## Properties
 
@@ -69,7 +69,7 @@ The API has no output count, so each call returns one image.
 
 **Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModel.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModel.cs#L76)
 
 <a id="Vercel_AI_ByteDance_ByteDanceImageModel_ModelId_"></a>
 <a id="Vercel_AI_ByteDance_ByteDanceImageModel_ModelId"></a>
@@ -86,7 +86,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModel.cs#L46)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModel.cs#L73)
 
 <a id="Vercel_AI_ByteDance_ByteDanceImageModel_Provider_"></a>
 <a id="Vercel_AI_ByteDance_ByteDanceImageModel_Provider"></a>
@@ -103,7 +103,7 @@ Provider id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModel.cs#L43)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModel.cs#L70)
 
 <a id="Vercel_AI_ByteDance_ByteDanceImageModel_SupportsFileInputs_"></a>
 <a id="Vercel_AI_ByteDance_ByteDanceImageModel_SupportsFileInputs"></a>
@@ -120,7 +120,7 @@ True when the model takes input images, null when unknown. Maps to `supportsFile
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModel.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModel.cs#L79)
 
 <a id="Vercel_AI_ByteDance_ByteDanceImageModel_SupportsMaskInputs_"></a>
 <a id="Vercel_AI_ByteDance_ByteDanceImageModel_SupportsMaskInputs"></a>
@@ -137,7 +137,7 @@ False when the model takes input images but no mask, null when unknown. Maps to 
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModel.cs#L64)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModel.cs#L91)
 
 ## Methods
 
@@ -163,7 +163,7 @@ Generates images. Maps to `doGenerate` on an image model.
 
 **Returns:** [Task&lt;ImageModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModel.cs#L85)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModel.cs#L112)
 
 <a id="Vercel_AI_ByteDance_ByteDanceImageModel_ResolveMaxImagesPerCallAsync_"></a>
 <a id="Vercel_AI_ByteDance_ByteDanceImageModel_ResolveMaxImagesPerCallAsync_System_Threading_CancellationToken_"></a>
@@ -186,7 +186,7 @@ Resolves a functional per-call limit. The default returns [MaxImagesPerCall](/ap
 
 **Returns:** [Task&lt;int?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModel.cs#L79)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModel.cs#L106)
 
 <a id="Vercel_AI_ByteDance_ByteDanceImageModel_ResolveSupportsFileInputsAsync_"></a>
 <a id="Vercel_AI_ByteDance_ByteDanceImageModel_ResolveSupportsFileInputsAsync_System_Threading_CancellationToken_"></a>
@@ -209,7 +209,7 @@ Resolves [SupportsFileInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Pro
 
 **Returns:** [Task&lt;bool?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModel.cs#L67)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModel.cs#L94)
 
 <a id="Vercel_AI_ByteDance_ByteDanceImageModel_ResolveSupportsMaskInputsAsync_"></a>
 <a id="Vercel_AI_ByteDance_ByteDanceImageModel_ResolveSupportsMaskInputsAsync_System_Threading_CancellationToken_"></a>
@@ -232,4 +232,4 @@ Resolves [SupportsMaskInputs](/api/Vercel.AI.Provider/IImageModel/#Vercel_AI_Pro
 
 **Returns:** [Task&lt;bool?&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModel.cs#L73)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModel.cs#L100)

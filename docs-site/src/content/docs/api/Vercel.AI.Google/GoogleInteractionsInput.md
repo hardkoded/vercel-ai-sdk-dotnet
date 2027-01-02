@@ -23,7 +23,7 @@ Converts a prompt into an Interactions `input` array. Maps to `convertToGoogleIn
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractions.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractions.cs#L67)
 
 ## Methods
 
@@ -56,4 +56,4 @@ Converts shared messages into Interactions steps. User turns become `user_input`
 Leading system messages form the baseline `system_instruction`. Later system messages (or explicit `systemInput` / tool updates) become
 `system_input` steps directly before their user turn, with added tools resolved from the registered function definitions.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractions.cs#L81)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleInteractions.cs#L82)

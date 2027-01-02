@@ -74,7 +74,7 @@ public bool NeedsApproval { get; set; }
 ```
 
 
-When true, a call needs approval before it runs. Maps to `needsApproval: true`.
+When true, a call needs approval before it runs. Maps to `needsApproval: true`. Deprecated upstream: set [ToolApproval](/api/Vercel.AI/GenerateTextOptions/#Vercel_AI_GenerateTextOptions_ToolApproval) instead.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
@@ -91,7 +91,7 @@ public Func<OpenAIComputerInput, ToolNeedsApprovalOptions, Task<bool>>? NeedsApp
 ```
 
 
-Decides for each call whether it needs approval. Used instead of [NeedsApproval](#Vercel_AI_OpenAI_OpenAIComputerToolOptions_NeedsApproval). Maps to the function form of `needsApproval`.
+Decides for each call whether it needs approval. Used instead of [NeedsApproval](#Vercel_AI_OpenAI_OpenAIComputerToolOptions_NeedsApproval). Maps to the function form of `needsApproval`. Deprecated upstream: set [ToolApproval](/api/Vercel.AI/GenerateTextOptions/#Vercel_AI_GenerateTextOptions_ToolApproval) instead.
 
 **Value:** [Func&lt;OpenAIComputerInput, ToolNeedsApprovalOptions, Task&lt;bool&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)
 

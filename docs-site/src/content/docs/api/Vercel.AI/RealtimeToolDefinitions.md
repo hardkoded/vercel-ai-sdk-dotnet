@@ -24,7 +24,7 @@ Maps to `experimental_getRealtimeToolDefinitions`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/GetRealtimeToolDefinitions.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/GetRealtimeToolDefinitions.cs#L16)
 
 ## Methods
 
@@ -53,4 +53,4 @@ Provider-defined tools are skipped. A tool's description comes from its
 
 **Returns:** [IReadOnlyList&lt;RealtimeModelV4ToolDefinition&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/GetRealtimeToolDefinitions.cs#L25)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/GetRealtimeToolDefinitions.cs#L26)

@@ -21,7 +21,7 @@ public enum ByteDanceVideoOutputFormat
 
 Container of the generated video.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceVideoModelOptions.cs#L38)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceVideoModelOptions.cs#L40)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Mov = 1
 
 **Value:** [ByteDanceVideoOutputFormat](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceVideoModelOptions.cs#L44)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceVideoModelOptions.cs#L46)
 
 <a id="Vercel_AI_ByteDance_ByteDanceVideoOutputFormat_Mp4"></a>
 
@@ -55,4 +55,4 @@ Mp4 = 0
 
 **Value:** [ByteDanceVideoOutputFormat](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceVideoModelOptions.cs#L41)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceVideoModelOptions.cs#L43)

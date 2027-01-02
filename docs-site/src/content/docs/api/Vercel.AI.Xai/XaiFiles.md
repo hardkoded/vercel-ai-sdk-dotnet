@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Xai](/api/Vercel.AI.Xai/)
 
 
 ```csharp
-public sealed class XaiFiles : IFileStore, IFileStore
+public sealed class XaiFiles : IFileStore
 ```
 
 
@@ -23,7 +23,7 @@ xAI Files API at `{base}/files`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-**Implements:** [IFileStore](/api/Vercel.AI.Provider/IFileStore/), [IFileStore](/api/Vercel.AI.Operations/IFileStore/)
+**Implements:** [IFileStore](/api/Vercel.AI.Operations/IFileStore/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L182)
 
@@ -154,7 +154,7 @@ Deletes a file.
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | The reference has no `xai` file id. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L523)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L501)
 
 <a id="Vercel_AI_Xai_XaiFiles_DownloadAsync_"></a>
 <a id="Vercel_AI_Xai_XaiFiles_DownloadAsync_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__"></a>
@@ -187,7 +187,7 @@ Downloads file content as a stream. Maps to `downloadFile`. The body is read as 
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | The reference has no `xai` file id. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L479)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L457)
 
 <a id="Vercel_AI_Xai_XaiFiles_GetMetadataAsync_"></a>
 <a id="Vercel_AI_Xai_XaiFiles_GetMetadataAsync_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_CancellationToken_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__"></a>
@@ -218,7 +218,7 @@ Reads file metadata.
 | --- | --- |
 | [InvalidArgumentException](/api/Vercel.AI.Operations/InvalidArgumentException/) | The reference has no `xai` file id. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L448)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L426)
 
 <a id="Vercel_AI_Xai_XaiFiles_UploadAsync_"></a>
 <a id="Vercel_AI_Xai_XaiFiles_UploadAsync_Vercel_AI_Xai_XaiFileUpload_System_Threading_CancellationToken_"></a>
@@ -242,34 +242,9 @@ Posts multipart file contents to `/files`.
 
 **Returns:** [Task&lt;XaiFileResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L328)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L305)
 
 <a id="Vercel_AI_Xai_XaiFiles_UploadFileAsync_"></a>
-<a id="Vercel_AI_Xai_XaiFiles_UploadFileAsync_System_String_System_Byte___System_String_System_Threading_CancellationToken_"></a>
-
-### UploadFileAsync(string, byte[], string, CancellationToken)
-
-
-```csharp
-public Task<UploadedFile> UploadFileAsync(string fileName, byte[] data, string mediaType, CancellationToken cancellationToken)
-```
-
-
-Uploads a file.
-
-**Parameters**
-
-| Name | Type | Description |
-| --- | --- | --- |
-| `fileName` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-| `data` | [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte) |  |
-| `mediaType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-| `cancellationToken` | [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) |  |
-
-**Returns:** [Task&lt;UploadedFile&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L224)
-
 <a id="Vercel_AI_Xai_XaiFiles_UploadFileAsync_Vercel_AI_Operations_UploadFileCall_System_Threading_CancellationToken_"></a>
 
 ### UploadFileAsync(UploadFileCall, CancellationToken)
@@ -292,4 +267,4 @@ Uploads tagged data with `providerOptions.xai` (see [XaiFilesOptions](/api/Verce
 
 **Returns:** [Task&lt;UploadFileModelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L250)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Xai/XaiFiles.cs#L227)

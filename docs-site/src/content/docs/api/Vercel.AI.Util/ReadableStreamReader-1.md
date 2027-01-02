@@ -29,7 +29,7 @@ Default reader for a [ReadableStream&lt;T&gt;](/api/Vercel.AI.Util/ReadableStrea
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L113)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L117)
 
 ## Methods
 
@@ -45,6 +45,7 @@ public Task CancelAsync(object? reason = null)
 
 
 Cancels the stream and releases this reader. `reason` is passed to the source's cancel callback.
+The task of an errored stream fails with the error of the stream.
 
 **Parameters**
 
@@ -54,7 +55,7 @@ Cancels the stream and releases this reader. `reason` is passed to the source's 
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L129)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L136)
 
 <a id="Vercel_AI_Util_ReadableStreamReader_1_ReadAsync_"></a>
 <a id="Vercel_AI_Util_ReadableStreamReader_1_ReadAsync"></a>
@@ -71,7 +72,7 @@ Reads the next chunk, a completion, or a failure.
 
 **Returns:** [Task&lt;StreamRead&lt;T&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L123)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L127)
 
 <a id="Vercel_AI_Util_ReadableStreamReader_1_ReleaseLock_"></a>
 <a id="Vercel_AI_Util_ReadableStreamReader_1_ReleaseLock"></a>
@@ -86,4 +87,4 @@ public void ReleaseLock()
 
 Releases the lock without cancelling.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L145)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Util/ReadableStream.cs#L160)

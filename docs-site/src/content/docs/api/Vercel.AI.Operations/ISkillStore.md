@@ -23,4 +23,4 @@ Skills API. Maps to `SkillsV4`.
 
 **Derived:** [AnthropicSkills](/api/Vercel.AI.Anthropic/AnthropicSkills/), [OpenAISkills](/api/Vercel.AI.OpenAI/OpenAISkills/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L527)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L508)

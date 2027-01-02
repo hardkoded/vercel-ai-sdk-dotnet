@@ -23,7 +23,7 @@ The action of a [OpenAILocalShellInput](/api/Vercel.AI.OpenAI/OpenAILocalShellIn
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L100)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L101)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The command to run.
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L106)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L107)
 
 <a id="Vercel_AI_OpenAI_OpenAILocalShellAction_Env_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILocalShellAction_Env"></a>
@@ -59,7 +59,7 @@ Environment variables to set for the command.
 
 **Value:** [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L118)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L119)
 
 <a id="Vercel_AI_OpenAI_OpenAILocalShellAction_TimeoutMs_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILocalShellAction_TimeoutMs"></a>
@@ -76,7 +76,7 @@ Optional timeout in milliseconds for the command.
 
 **Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L109)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L110)
 
 <a id="Vercel_AI_OpenAI_OpenAILocalShellAction_Type_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILocalShellAction_Type"></a>
@@ -93,7 +93,7 @@ The action type: `exec`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L103)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L104)
 
 <a id="Vercel_AI_OpenAI_OpenAILocalShellAction_User_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILocalShellAction_User"></a>
@@ -110,7 +110,7 @@ Optional user to run the command as.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L112)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L113)
 
 <a id="Vercel_AI_OpenAI_OpenAILocalShellAction_WorkingDirectory_"></a>
 <a id="Vercel_AI_OpenAI_OpenAILocalShellAction_WorkingDirectory"></a>
@@ -127,4 +127,4 @@ Optional working directory to run the command in.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L115)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/OpenAIClientTools.cs#L116)

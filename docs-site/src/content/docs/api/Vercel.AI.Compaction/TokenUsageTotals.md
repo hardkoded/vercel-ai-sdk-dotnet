@@ -36,13 +36,13 @@ Cumulative provider-reported token consumption across all recorded requests. Map
 
 
 ```csharp
-public int CacheWriteTokens { get; init; }
+public double CacheWriteTokens { get; init; }
 ```
 
 
 Total cache write input tokens.
 
-**Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/TokenUsage.cs#L53)
 
@@ -53,13 +53,13 @@ Total cache write input tokens.
 
 
 ```csharp
-public int CachedInputTokens { get; init; }
+public double CachedInputTokens { get; init; }
 ```
 
 
 Total cached input tokens read.
 
-**Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/TokenUsage.cs#L50)
 
@@ -70,13 +70,13 @@ Total cached input tokens read.
 
 
 ```csharp
-public int InputTokens { get; init; }
+public double InputTokens { get; init; }
 ```
 
 
 Total input tokens.
 
-**Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/TokenUsage.cs#L41)
 
@@ -87,13 +87,13 @@ Total input tokens.
 
 
 ```csharp
-public int OutputTokens { get; init; }
+public double OutputTokens { get; init; }
 ```
 
 
 Total output tokens.
 
-**Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/TokenUsage.cs#L44)
 
@@ -104,13 +104,13 @@ Total output tokens.
 
 
 ```csharp
-public int ReasoningTokens { get; init; }
+public double ReasoningTokens { get; init; }
 ```
 
 
 Total reasoning output tokens.
 
-**Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/TokenUsage.cs#L56)
 
@@ -121,12 +121,12 @@ Total reasoning output tokens.
 
 
 ```csharp
-public int TotalTokens { get; init; }
+public double TotalTokens { get; init; }
 ```
 
 
 Total tokens.
 
-**Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Messages/TokenUsage.cs#L47)

@@ -33,15 +33,15 @@ public sealed class MiniMaxChatLanguageModel : AnthropicLanguageModel
         ["video/*"] = "^https?://",
     };
 
-    private readonly AnthropicProvider _messages;
+    private readonly AnthropicMessagesProvider _messages;
     private readonly bool _supportsM31Features;
 
     /// <summary>Creates a model.</summary>
-    public MiniMaxChatLanguageModel(AnthropicProvider provider, string modelId)
+    public MiniMaxChatLanguageModel(AnthropicMessagesProvider provider, string modelId)
         : this(provider, modelId, SupportsM31(modelId)) { }
 
     private MiniMaxChatLanguageModel(
-        AnthropicProvider provider,
+        AnthropicMessagesProvider provider,
         string modelId,
         bool supportsM31Features
     )

@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.AmazonBedrock](/api/Vercel.AI.AmazonBedrock/)
 
 
 ```csharp
-public sealed class AmazonBedrockProvider : ProviderBase, ISkillStoreProvider
+public sealed class AmazonBedrockProvider : ProviderBase, IFileStoreProvider, ISkillStoreProvider
 ```
 
 
@@ -23,7 +23,7 @@ Amazon Bedrock Converse provider.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/)
 
-**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
+**Implements:** [IFileStoreProvider](/api/Vercel.AI.Operations/IFileStoreProvider/), [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockProvider.cs#L83)
 

@@ -23,7 +23,7 @@ Rejects unsafe file URLs before a download starts. Maps to `validateDownloadUrl`
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/DownloadUrl.cs#L50)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/DownloadUrl.cs#L83)
 
 ## Methods
 
@@ -46,7 +46,7 @@ Throws [DownloadException](/api/Vercel.AI.GenerateText/DownloadException/) when 
 | --- | --- | --- |
 | `url` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/DownloadUrl.cs#L53)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/DownloadUrl.cs#L86)
 
 <a id="Vercel_AI_GenerateText_DownloadUrls_ValidateDownloadUrl_System_Uri_"></a>
 
@@ -66,4 +66,4 @@ Throws [DownloadException](/api/Vercel.AI.GenerateText/DownloadException/) when 
 | --- | --- | --- |
 | `url` | [Uri](https://learn.microsoft.com/dotnet/api/system.uri) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/DownloadUrl.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/DownloadUrl.cs#L102)

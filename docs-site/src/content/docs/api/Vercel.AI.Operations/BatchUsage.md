@@ -23,18 +23,18 @@ Usage returned to batch callers.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L283)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L284)
 
 ## Constructors
 
 <a id="Vercel_AI_Operations_BatchUsage__ctor_"></a>
-<a id="Vercel_AI_Operations_BatchUsage__ctor_System_Nullable_System_Int32__System_Nullable_System_Int32__System_Nullable_System_Int32__System_Nullable_System_Int32__System_Nullable_System_Int32__System_Nullable_System_Int32__System_Nullable_System_Int32__System_Nullable_System_Int32__System_Nullable_System_Text_Json_JsonElement__"></a>
+<a id="Vercel_AI_Operations_BatchUsage__ctor_System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Double__System_Nullable_System_Text_Json_JsonElement__"></a>
 
-### BatchUsage(int?, int?, int?, int?, int?, int?, int?, int?, JsonElement?)
+### BatchUsage(double?, double?, double?, double?, double?, double?, double?, double?, JsonElement?)
 
 
 ```csharp
-public BatchUsage(int? inputTokens, int? noCacheTokens, int? cacheReadTokens, int? cacheWriteTokens, int? outputTokens, int? textTokens, int? reasoningTokens, int? totalTokens, JsonElement? raw)
+public BatchUsage(double? inputTokens, double? noCacheTokens, double? cacheReadTokens, double? cacheWriteTokens, double? outputTokens, double? textTokens, double? reasoningTokens, double? totalTokens, JsonElement? raw)
 ```
 
 
@@ -44,17 +44,17 @@ Creates caller usage.
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `inputTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `noCacheTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `cacheReadTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `cacheWriteTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `outputTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `textTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `reasoningTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `totalTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
+| `inputTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `noCacheTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `cacheReadTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `cacheWriteTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `outputTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `textTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `reasoningTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `totalTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
 | `raw` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L286)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L287)
 
 ## Properties
 
@@ -65,15 +65,15 @@ Creates caller usage.
 
 
 ```csharp
-public int? CacheReadTokens { get; }
+public double? CacheReadTokens { get; }
 ```
 
 
 Cache-read tokens.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L316)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L317)
 
 <a id="Vercel_AI_Operations_BatchUsage_CacheWriteTokens_"></a>
 <a id="Vercel_AI_Operations_BatchUsage_CacheWriteTokens"></a>
@@ -82,15 +82,15 @@ Cache-read tokens.
 
 
 ```csharp
-public int? CacheWriteTokens { get; }
+public double? CacheWriteTokens { get; }
 ```
 
 
 Cache-write tokens.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L319)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L320)
 
 <a id="Vercel_AI_Operations_BatchUsage_InputTokens_"></a>
 <a id="Vercel_AI_Operations_BatchUsage_InputTokens"></a>
@@ -99,15 +99,15 @@ Cache-write tokens.
 
 
 ```csharp
-public int? InputTokens { get; }
+public double? InputTokens { get; }
 ```
 
 
 Input tokens.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L310)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L311)
 
 <a id="Vercel_AI_Operations_BatchUsage_NoCacheTokens_"></a>
 <a id="Vercel_AI_Operations_BatchUsage_NoCacheTokens"></a>
@@ -116,15 +116,15 @@ Input tokens.
 
 
 ```csharp
-public int? NoCacheTokens { get; }
+public double? NoCacheTokens { get; }
 ```
 
 
 Uncached input tokens.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L313)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L314)
 
 <a id="Vercel_AI_Operations_BatchUsage_OutputTokens_"></a>
 <a id="Vercel_AI_Operations_BatchUsage_OutputTokens"></a>
@@ -133,15 +133,15 @@ Uncached input tokens.
 
 
 ```csharp
-public int? OutputTokens { get; }
+public double? OutputTokens { get; }
 ```
 
 
 Output tokens.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L322)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L323)
 
 <a id="Vercel_AI_Operations_BatchUsage_Raw_"></a>
 <a id="Vercel_AI_Operations_BatchUsage_Raw"></a>
@@ -158,7 +158,7 @@ Raw usage.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L334)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L335)
 
 <a id="Vercel_AI_Operations_BatchUsage_ReasoningTokens_"></a>
 <a id="Vercel_AI_Operations_BatchUsage_ReasoningTokens"></a>
@@ -167,15 +167,15 @@ Raw usage.
 
 
 ```csharp
-public int? ReasoningTokens { get; }
+public double? ReasoningTokens { get; }
 ```
 
 
 Reasoning tokens.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L328)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L329)
 
 <a id="Vercel_AI_Operations_BatchUsage_TextTokens_"></a>
 <a id="Vercel_AI_Operations_BatchUsage_TextTokens"></a>
@@ -184,15 +184,15 @@ Reasoning tokens.
 
 
 ```csharp
-public int? TextTokens { get; }
+public double? TextTokens { get; }
 ```
 
 
 Text tokens.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L325)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L326)
 
 <a id="Vercel_AI_Operations_BatchUsage_TotalTokens_"></a>
 <a id="Vercel_AI_Operations_BatchUsage_TotalTokens"></a>
@@ -201,15 +201,15 @@ Text tokens.
 
 
 ```csharp
-public int? TotalTokens { get; }
+public double? TotalTokens { get; }
 ```
 
 
 Input plus output when both totals are known.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L331)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L332)
 
 ## Methods
 
@@ -234,4 +234,4 @@ Maps provider usage the way `asLanguageModelUsage` does.
 
 **Returns:** [BatchUsage](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L337)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L338)

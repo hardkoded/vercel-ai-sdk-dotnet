@@ -23,7 +23,7 @@ Batch operations. Maps to `startBatch`, `getBatchStatus`, `getBatchResults`, `li
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1081)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1086)
 
 ## Methods
 
@@ -49,7 +49,7 @@ Requests cancellation.
 
 **Returns:** [Task&lt;BatchCancelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1084)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1089)
 
 <a id="Vercel_AI_Operations_Batch_GetAllBatchResultsAsync_"></a>
 <a id="Vercel_AI_Operations_Batch_GetAllBatchResultsAsync_Vercel_AI_Operations_GetBatchResultsOptions_System_Threading_CancellationToken_"></a>
@@ -73,7 +73,7 @@ Reads every result of [GetBatchResults(GetBatchResultsOptions, CancellationToken
 
 **Returns:** [Task&lt;IReadOnlyList&lt;BatchItemResult&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1386)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1420)
 
 <a id="Vercel_AI_Operations_Batch_GetBatchResults_"></a>
 <a id="Vercel_AI_Operations_Batch_GetBatchResults_Vercel_AI_Operations_GetBatchResultsOptions_System_Threading_CancellationToken_"></a>
@@ -88,8 +88,9 @@ public static AsyncIterableStream<BatchItemResult> GetBatchResults(GetBatchResul
 
 Opens results immediately and normalizes them as they are read. Each item is read from the provider only when
 the caller asks for it. Stopping the enumeration early releases the provider response. A caller that does not
-read the results calls [CancelAsync(object)](/api/Vercel.AI.Util/AsyncIterableStream-1/#Vercel_AI_Util_AsyncIterableStream_1_CancelAsync_System_Object_) to release it. The results can be read
-once. Use [GetAllBatchResultsAsync(GetBatchResultsOptions, CancellationToken)](#Vercel_AI_Operations_Batch_GetAllBatchResultsAsync_Vercel_AI_Operations_GetBatchResultsOptions_System_Threading_CancellationToken_) to read every result into a list.
+read the results calls [CancelAsync(object)](/api/Vercel.AI.Util/AsyncIterableStream-1/#Vercel_AI_Util_AsyncIterableStream_1_CancelAsync_System_Object_) to release it. While the results are
+still opening, that call aborts the opening and does not wait for it. A timeout or a cancelled token releases the
+response at once, also between two reads. The results can be read once. Use [GetAllBatchResultsAsync(GetBatchResultsOptions, CancellationToken)](#Vercel_AI_Operations_Batch_GetAllBatchResultsAsync_Vercel_AI_Operations_GetBatchResultsOptions_System_Threading_CancellationToken_) to read every result into a list.
 
 **Parameters**
 
@@ -100,7 +101,7 @@ once. Use [GetAllBatchResultsAsync(GetBatchResultsOptions, CancellationToken)](#
 
 **Returns:** `AsyncIterableStream&lt;BatchItemResult&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1336)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1370)
 
 <a id="Vercel_AI_Operations_Batch_GetBatchResults__1_Vercel_AI_Operations_GetBatchResultsOptions_Vercel_AI_OutputSpec___0__System_Threading_CancellationToken_"></a>
 
@@ -131,7 +132,7 @@ Like [GetBatchResults(GetBatchResultsOptions, CancellationToken)](#Vercel_AI_Ope
 
 **Returns:** `AsyncIterableStream&lt;BatchItemResult&lt;TOutput&gt;&gt;`
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1353)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1387)
 
 <a id="Vercel_AI_Operations_Batch_GetBatchStatusAsync_"></a>
 <a id="Vercel_AI_Operations_Batch_GetBatchStatusAsync_Vercel_AI_Operations_GetBatchStatusOptions_System_Threading_CancellationToken_"></a>
@@ -155,7 +156,7 @@ Reads the latest status.
 
 **Returns:** [Task&lt;BatchStatus&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1297)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1323)
 
 <a id="Vercel_AI_Operations_Batch_ListBatchesAsync_"></a>
 <a id="Vercel_AI_Operations_Batch_ListBatchesAsync_Vercel_AI_Operations_ListBatchesOptions_System_Threading_CancellationToken_"></a>
@@ -179,7 +180,7 @@ Lists one page. `doListBatches` is invoked on the batch API instance.
 
 **Returns:** [Task&lt;BatchListResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1111)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1123)
 
 <a id="Vercel_AI_Operations_Batch_StartBatchAsync_"></a>
 <a id="Vercel_AI_Operations_Batch_StartBatchAsync_Vercel_AI_Operations_StartBatchOptions_System_Threading_CancellationToken_"></a>
@@ -203,4 +204,4 @@ Validates and starts a batch.
 
 **Returns:** [Task&lt;BatchStartResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1158)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L1177)

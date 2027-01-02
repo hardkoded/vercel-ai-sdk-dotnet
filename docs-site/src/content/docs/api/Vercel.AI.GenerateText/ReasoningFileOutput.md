@@ -25,7 +25,7 @@ metadata apart from the file, so [File](#Vercel_AI_GenerateText_ReasoningFileOut
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [GeneratedContent](/api/Vercel.AI.Provider/GeneratedContent/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ReasoningOutput.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ReasoningOutput.cs#L58)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a reasoning-file content part.
 | `file` | [GeneratedFile](/api/Vercel.AI.Provider/GeneratedFile/) |  |
 | `providerMetadata` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ReasoningOutput.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ReasoningOutput.cs#L61)
 
 ## Properties
 
@@ -68,7 +68,7 @@ The generated file.
 
 **Value:** [GeneratedFile](/api/Vercel.AI.Provider/GeneratedFile/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ReasoningOutput.cs#L26)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ReasoningOutput.cs#L69)
 
 <a id="Vercel_AI_GenerateText_ReasoningFileOutput_ProviderMetadata_"></a>
 <a id="Vercel_AI_GenerateText_ReasoningFileOutput_ProviderMetadata"></a>
@@ -85,4 +85,4 @@ Provider metadata for this part, keyed by provider name.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ReasoningOutput.cs#L29)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/ReasoningOutput.cs#L72)

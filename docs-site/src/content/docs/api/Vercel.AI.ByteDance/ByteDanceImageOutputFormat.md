@@ -21,7 +21,7 @@ public enum ByteDanceImageOutputFormat
 
 Format of the generated image file.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModelOptions.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModelOptions.cs#L14)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Jpeg = 1
 
 **Value:** [ByteDanceImageOutputFormat](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModelOptions.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModelOptions.cs#L20)
 
 <a id="Vercel_AI_ByteDance_ByteDanceImageOutputFormat_Png"></a>
 
@@ -55,4 +55,4 @@ Png = 0
 
 **Value:** [ByteDanceImageOutputFormat](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModelOptions.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ByteDance/ByteDanceImageModelOptions.cs#L17)

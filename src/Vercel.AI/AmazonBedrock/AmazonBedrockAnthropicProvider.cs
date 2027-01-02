@@ -286,7 +286,7 @@ public sealed class AmazonBedrockAnthropicProvider : ProviderBase
         return new AmazonBedrockAnthropicProvider(client, options);
     }
 
-    /// <summary>The Anthropic provider tool ids. The same list as <see cref="Vercel.AI.Anthropic.AnthropicProvider.Tools"/>.</summary>
+    /// <summary>The Anthropic provider tool ids. The same list as <see cref="Vercel.AI.Anthropic.AnthropicMessagesProvider.Tools"/>.</summary>
     public static IReadOnlyList<string> Tools => Vercel.AI.Anthropic.AnthropicProvider.Tools;
 
     /// <summary>Bedrock Runtime origin for these options.</summary>
@@ -408,7 +408,8 @@ public sealed class AmazonBedrockAnthropicLanguageModel : ILanguageModel
 }
 
 /// <summary>The Anthropic Messages provider that Bedrock models run on.</summary>
-internal sealed class AmazonBedrockAnthropicInnerProvider : Vercel.AI.Anthropic.AnthropicProvider
+internal sealed class AmazonBedrockAnthropicInnerProvider
+    : Vercel.AI.Anthropic.AnthropicMessagesProvider
 {
     private readonly string _baseUrl;
     private readonly string _modelId;

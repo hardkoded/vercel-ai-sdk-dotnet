@@ -23,7 +23,7 @@ Passed to [OnLanguageModelCallStart](/api/Vercel.AI/GenerateTextOptions/#Vercel_
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2321)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2337)
 
 ## Properties
 
@@ -42,7 +42,7 @@ The version of the SDK that emitted the event. Set only on events sent to teleme
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2354)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2370)
 
 <a id="Vercel_AI_LanguageModelCallStartEvent_CallId_"></a>
 <a id="Vercel_AI_LanguageModelCallStartEvent_CallId"></a>
@@ -59,7 +59,7 @@ Id of the model call.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2324)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2340)
 
 <a id="Vercel_AI_LanguageModelCallStartEvent_CallOptions_"></a>
 <a id="Vercel_AI_LanguageModelCallStartEvent_CallOptions"></a>
@@ -76,7 +76,7 @@ Call settings.
 
 **Value:** [LanguageModelCallOptions](/api/Vercel.AI.Provider/LanguageModelCallOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2342)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2358)
 
 <a id="Vercel_AI_LanguageModelCallStartEvent_DurableContext_"></a>
 <a id="Vercel_AI_LanguageModelCallStartEvent_DurableContext"></a>
@@ -93,7 +93,7 @@ Identifies live model events and the run events reported after completion of a d
 
 **Value:** [DurableTelemetryEventContext](/api/Vercel.AI/DurableTelemetryEventContext/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2360)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2376)
 
 <a id="Vercel_AI_LanguageModelCallStartEvent_FunctionId_"></a>
 <a id="Vercel_AI_LanguageModelCallStartEvent_FunctionId"></a>
@@ -110,7 +110,7 @@ The [FunctionId](/api/Vercel.AI/TelemetryOptions/#Vercel_AI_TelemetryOptions_Fun
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2351)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2367)
 
 <a id="Vercel_AI_LanguageModelCallStartEvent_Instructions_"></a>
 <a id="Vercel_AI_LanguageModelCallStartEvent_Instructions"></a>
@@ -127,7 +127,7 @@ Instructions of the call.
 
 **Value:** [Instructions](/api/Vercel.AI.Prompt/Instructions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2333)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2349)
 
 <a id="Vercel_AI_LanguageModelCallStartEvent_Messages_"></a>
 <a id="Vercel_AI_LanguageModelCallStartEvent_Messages"></a>
@@ -144,7 +144,7 @@ Messages of the call, without the instructions.
 
 **Value:** [IReadOnlyList&lt;ModelMessage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2336)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2352)
 
 <a id="Vercel_AI_LanguageModelCallStartEvent_ModelId_"></a>
 <a id="Vercel_AI_LanguageModelCallStartEvent_ModelId"></a>
@@ -161,7 +161,7 @@ Model id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2330)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2346)
 
 <a id="Vercel_AI_LanguageModelCallStartEvent_Provider_"></a>
 <a id="Vercel_AI_LanguageModelCallStartEvent_Provider"></a>
@@ -178,7 +178,7 @@ Provider id of the model.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2327)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2343)
 
 <a id="Vercel_AI_LanguageModelCallStartEvent_RecordInputs_"></a>
 <a id="Vercel_AI_LanguageModelCallStartEvent_RecordInputs"></a>
@@ -195,7 +195,7 @@ Whether input recording was enabled for the call, as [RecordInputs](/api/Vercel.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2345)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2361)
 
 <a id="Vercel_AI_LanguageModelCallStartEvent_RecordOutputs_"></a>
 <a id="Vercel_AI_LanguageModelCallStartEvent_RecordOutputs"></a>
@@ -212,7 +212,7 @@ Whether output recording was enabled for the call, as [RecordOutputs](/api/Verce
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2348)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2364)
 
 <a id="Vercel_AI_LanguageModelCallStartEvent_Timestamp_"></a>
 <a id="Vercel_AI_LanguageModelCallStartEvent_Timestamp"></a>
@@ -229,7 +229,7 @@ Time at which the event occurred, in milliseconds since the Unix epoch. Set when
 
 **Value:** [long?](https://learn.microsoft.com/dotnet/api/system.int64)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2357)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2373)
 
 <a id="Vercel_AI_LanguageModelCallStartEvent_Tools_"></a>
 <a id="Vercel_AI_LanguageModelCallStartEvent_Tools"></a>
@@ -246,4 +246,4 @@ Tools offered to the model.
 
 **Value:** [IReadOnlyList&lt;LanguageModelTool&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2339)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/PublicTypes.cs#L2355)

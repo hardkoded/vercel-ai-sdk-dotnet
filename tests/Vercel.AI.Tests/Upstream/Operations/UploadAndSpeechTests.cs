@@ -170,7 +170,7 @@ public sealed class UploadAndSpeechTests
         var store = new RecordingFiles
         {
             Result = new UploadFileModelResult(
-                new ProviderFileReference("file-1"),
+                new Dictionary<string, string> { ["mock-provider"] = "file-1" },
                 byteSize: 12,
                 createdAt: created,
                 expiresAt: expires
@@ -268,7 +268,7 @@ public sealed class UploadAndSpeechTests
         var store = new RecordingFiles
         {
             Result = new UploadFileModelResult(
-                new ProviderFileReference("file-1"),
+                new Dictionary<string, string> { ["mock-provider"] = "file-1" },
                 warnings: new[] { OperationWarning.Other("check") }
             ),
         };
@@ -301,7 +301,7 @@ public sealed class UploadAndSpeechTests
                 MediaType = "application/octet-stream",
             }
         );
-        Assert.Equal("file-1", result.ProviderReference.Id);
+        Assert.Equal("file-1", result.ProviderReference["mock-provider"]);
     }
 
     [Fact]
@@ -801,12 +801,18 @@ public sealed class UploadAndSpeechTests
 
     private sealed class RecordingFiles : IFileStore
     {
+        public string SpecificationVersion => "v4";
+
+        public string Provider => "mock-provider";
+
         public UploadFileCall? Call { get; private set; }
 
         public bool Fail { get; set; }
 
         public UploadFileModelResult Result { get; set; } =
-            new UploadFileModelResult(new ProviderFileReference("file-1"));
+            new UploadFileModelResult(
+                new Dictionary<string, string> { ["mock-provider"] = "file-1" }
+            );
 
         public Task<UploadFileModelResult> UploadFileAsync(
             UploadFileCall call,

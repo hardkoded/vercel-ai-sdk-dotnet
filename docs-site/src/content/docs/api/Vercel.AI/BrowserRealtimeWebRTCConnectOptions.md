@@ -23,7 +23,7 @@ The options of [ConnectAsync(BrowserRealtimeWebRTCConnectOptions)](/api/Vercel.A
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L85)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L94)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates the options.
 | `api` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `timeoutMs` | [int](https://learn.microsoft.com/dotnet/api/system.int32) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L88)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L97)
 
 ## Properties
 
@@ -66,7 +66,7 @@ The endpoint that exchanges the SDP offer for an answer.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L104)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L113)
 
 <a id="Vercel_AI_BrowserRealtimeWebRTCConnectOptions_Capture_"></a>
 <a id="Vercel_AI_BrowserRealtimeWebRTCConnectOptions_Capture"></a>
@@ -83,7 +83,7 @@ Whether to publish a microphone. Defaults to true.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L116)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L125)
 
 <a id="Vercel_AI_BrowserRealtimeWebRTCConnectOptions_SessionConfig_"></a>
 <a id="Vercel_AI_BrowserRealtimeWebRTCConnectOptions_SessionConfig"></a>
@@ -100,7 +100,7 @@ The session configuration sent with the offer.
 
 **Value:** [RealtimeModelV4SessionConfig](/api/Vercel.AI.Provider/RealtimeModelV4SessionConfig/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L110)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L119)
 
 <a id="Vercel_AI_BrowserRealtimeWebRTCConnectOptions_Stream_"></a>
 <a id="Vercel_AI_BrowserRealtimeWebRTCConnectOptions_Stream"></a>
@@ -117,7 +117,7 @@ Caller-owned tracks are detached, never stopped, on disconnect.
 
 **Value:** [IRealtimeMediaStream](/api/Vercel.AI/IRealtimeMediaStream/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L113)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L122)
 
 <a id="Vercel_AI_BrowserRealtimeWebRTCConnectOptions_TimeoutMs_"></a>
 <a id="Vercel_AI_BrowserRealtimeWebRTCConnectOptions_TimeoutMs"></a>
@@ -134,4 +134,4 @@ The startup bound in milliseconds.
 
 **Value:** [int](https://learn.microsoft.com/dotnet/api/system.int32)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L107)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L116)

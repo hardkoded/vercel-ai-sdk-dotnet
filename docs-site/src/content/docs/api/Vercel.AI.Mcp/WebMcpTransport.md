@@ -155,7 +155,7 @@ Closes the transport. Maps to `close()`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/WebMcpTransport.cs#L228)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/WebMcpTransport.cs#L227)
 
 <a id="Vercel_AI_Mcp_WebMcpTransport_SendAsync_"></a>
 <a id="Vercel_AI_Mcp_WebMcpTransport_SendAsync_System_Text_Json_JsonElement_System_Threading_CancellationToken_"></a>
@@ -179,7 +179,7 @@ Sends one JSON-RPC message to the server. Maps to `send()`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/WebMcpTransport.cs#L222)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Mcp/WebMcpTransport.cs#L221)
 
 <a id="Vercel_AI_Mcp_WebMcpTransport_StartAsync_"></a>
 <a id="Vercel_AI_Mcp_WebMcpTransport_StartAsync_System_Threading_CancellationToken_"></a>

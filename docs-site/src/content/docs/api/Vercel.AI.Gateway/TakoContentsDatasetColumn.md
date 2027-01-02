@@ -23,7 +23,7 @@ A column of a [TakoContentsDataset](/api/Vercel.AI.Gateway/TakoContentsDataset/)
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L348)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L350)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Column name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L351)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L353)
 
 <a id="Vercel_AI_Gateway_TakoContentsDatasetColumn_Type_"></a>
 <a id="Vercel_AI_Gateway_TakoContentsDatasetColumn_Type"></a>
@@ -61,7 +61,7 @@ Column type.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L355)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L357)
 
 <a id="Vercel_AI_Gateway_TakoContentsDatasetColumn_Unit_"></a>
 <a id="Vercel_AI_Gateway_TakoContentsDatasetColumn_Unit"></a>
@@ -79,4 +79,4 @@ Unit of the values.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L359)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTakoContents.cs#L361)

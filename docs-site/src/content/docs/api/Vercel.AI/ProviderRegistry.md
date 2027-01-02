@@ -177,7 +177,7 @@ Returns the file store of the provider registered under `providerId`.
 | --- | --- | --- |
 | `providerId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-**Returns:** [IFileStore](/api/Vercel.AI.Provider/IFileStore/)
+**Returns:** [IFileStore](/api/Vercel.AI.Operations/IFileStore/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Agent.cs#L954)
 

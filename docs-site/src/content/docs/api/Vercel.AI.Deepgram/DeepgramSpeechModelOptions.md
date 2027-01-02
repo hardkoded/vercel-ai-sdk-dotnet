@@ -58,7 +58,7 @@ public string? Callback { get; set; }
 ```
 
 
-URL to which Deepgram would deliver the audio asynchronously. Not supported by speech generation: it is rejected.
+URL to which Deepgram would deliver the audio asynchronously. Deprecated upstream: speech generation does not support it and rejects it.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
@@ -75,7 +75,7 @@ public DeepgramCallbackMethod? CallbackMethod { get; set; }
 ```
 
 
-HTTP method of the callback request. Ignored with a warning.
+HTTP method of the callback request. Deprecated upstream: it is ignored with a warning.
 
 **Value:** `DeepgramCallbackMethod?`
 

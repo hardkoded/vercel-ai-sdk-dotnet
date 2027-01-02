@@ -23,4 +23,4 @@ Language-model middleware. Maps to `LanguageModelMiddleware`.
 
 **Derived:** [AddToolInputExamplesMiddleware](/api/Vercel.AI/AddToolInputExamplesMiddleware/), [DefaultInstructionsMiddleware](/api/Vercel.AI/DefaultInstructionsMiddleware/), [DefaultSettingsMiddleware](/api/Vercel.AI/DefaultSettingsMiddleware/), [ExtractJsonMiddleware](/api/Vercel.AI/ExtractJsonMiddleware/), [ExtractReasoningMiddleware](/api/Vercel.AI/ExtractReasoningMiddleware/), [LanguageModelMiddleware](/api/Vercel.AI/LanguageModelMiddleware/), [SimulateStreamingMiddleware](/api/Vercel.AI/SimulateStreamingMiddleware/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Middleware.cs#L61)

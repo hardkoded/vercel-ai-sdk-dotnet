@@ -23,18 +23,18 @@ Chat usage plus prediction-token counts stored as provider metadata.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleChat.cs#L418)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleChat.cs#L420)
 
 ## Constructors
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleUsage__ctor_"></a>
-<a id="Vercel_AI_OpenAICompatible_OpenAICompatibleUsage__ctor_Vercel_AI_Provider_LanguageModelUsage_System_Nullable_System_Int32__System_Nullable_System_Int32__"></a>
+<a id="Vercel_AI_OpenAICompatible_OpenAICompatibleUsage__ctor_Vercel_AI_Provider_LanguageModelUsage_System_Nullable_System_Double__System_Nullable_System_Double__"></a>
 
-### OpenAICompatibleUsage(LanguageModelUsage, int?, int?)
+### OpenAICompatibleUsage(LanguageModelUsage, double?, double?)
 
 
 ```csharp
-public OpenAICompatibleUsage(LanguageModelUsage usage, int? acceptedPredictionTokens, int? rejectedPredictionTokens)
+public OpenAICompatibleUsage(LanguageModelUsage usage, double? acceptedPredictionTokens, double? rejectedPredictionTokens)
 ```
 
 
@@ -45,10 +45,10 @@ Creates converted usage.
 | Name | Type | Description |
 | --- | --- | --- |
 | `usage` | [LanguageModelUsage](/api/Vercel.AI.Provider/LanguageModelUsage/) |  |
-| `acceptedPredictionTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
-| `rejectedPredictionTokens` | [int?](https://learn.microsoft.com/dotnet/api/system.int32) |  |
+| `acceptedPredictionTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
+| `rejectedPredictionTokens` | [double?](https://learn.microsoft.com/dotnet/api/system.double) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleChat.cs#L424)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleChat.cs#L426)
 
 ## Properties
 
@@ -59,15 +59,15 @@ Creates converted usage.
 
 
 ```csharp
-public int? AcceptedPredictionTokens { get; }
+public double? AcceptedPredictionTokens { get; }
 ```
 
 
 Accepted prediction tokens, when reported.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleChat.cs#L439)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleChat.cs#L441)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleUsage_Missing_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleUsage_Missing"></a>
@@ -84,7 +84,7 @@ Usage when the provider omitted the object.
 
 **Value:** [OpenAICompatibleUsage](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleChat.cs#L421)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleChat.cs#L423)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleUsage_RejectedPredictionTokens_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleUsage_RejectedPredictionTokens"></a>
@@ -93,15 +93,15 @@ Usage when the provider omitted the object.
 
 
 ```csharp
-public int? RejectedPredictionTokens { get; }
+public double? RejectedPredictionTokens { get; }
 ```
 
 
 Rejected prediction tokens, when reported.
 
-**Value:** [int?](https://learn.microsoft.com/dotnet/api/system.int32)
+**Value:** [double?](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleChat.cs#L442)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleChat.cs#L444)
 
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleUsage_Usage_"></a>
 <a id="Vercel_AI_OpenAICompatible_OpenAICompatibleUsage_Usage"></a>
@@ -118,4 +118,4 @@ Token counts.
 
 **Value:** [LanguageModelUsage](/api/Vercel.AI.Provider/LanguageModelUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleChat.cs#L436)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAICompatible/OpenAICompatibleChat.cs#L438)

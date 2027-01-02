@@ -23,7 +23,7 @@ Inline dataset of a result content. Maps to `TakoResultContent['dataset']`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L714)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L718)
 
 ## Properties
 
@@ -43,7 +43,7 @@ Fields the schema does not declare.
 
 **Value:** [IDictionary&lt;string, JsonElement&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L745)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L749)
 
 <a id="Vercel_AI_Gateway_TakoDataset_Columns_"></a>
 <a id="Vercel_AI_Gateway_TakoDataset_Columns"></a>
@@ -61,7 +61,7 @@ Columns.
 
 **Value:** [IList&lt;TakoDatasetColumn&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ilist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L717)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L721)
 
 <a id="Vercel_AI_Gateway_TakoDataset_Provenance_"></a>
 <a id="Vercel_AI_Gateway_TakoDataset_Provenance"></a>
@@ -79,7 +79,7 @@ public string? Provenance { get; set; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L741)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L745)
 
 <a id="Vercel_AI_Gateway_TakoDataset_Ref_"></a>
 <a id="Vercel_AI_Gateway_TakoDataset_Ref"></a>
@@ -97,7 +97,7 @@ Dataset reference.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L733)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L737)
 
 <a id="Vercel_AI_Gateway_TakoDataset_Rows_"></a>
 <a id="Vercel_AI_Gateway_TakoDataset_Rows"></a>
@@ -115,7 +115,7 @@ Rows.
 
 **Value:** [IList&lt;IList&lt;TakoDatasetCell&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ilist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L721)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L725)
 
 <a id="Vercel_AI_Gateway_TakoDataset_Sources_"></a>
 <a id="Vercel_AI_Gateway_TakoDataset_Sources"></a>
@@ -133,7 +133,7 @@ Sources.
 
 **Value:** [IList&lt;TakoDatasetSource&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ilist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L737)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L741)
 
 <a id="Vercel_AI_Gateway_TakoDataset_TotalRows_"></a>
 <a id="Vercel_AI_Gateway_TakoDataset_TotalRows"></a>
@@ -151,7 +151,7 @@ Total rows.
 
 **Value:** [double](https://learn.microsoft.com/dotnet/api/system.double)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L725)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L729)
 
 <a id="Vercel_AI_Gateway_TakoDataset_Truncated_"></a>
 <a id="Vercel_AI_Gateway_TakoDataset_Truncated"></a>
@@ -169,4 +169,4 @@ Whether the rows were truncated.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L729)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayTools.cs#L733)

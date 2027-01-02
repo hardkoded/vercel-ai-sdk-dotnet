@@ -57,10 +57,7 @@ try
                     {
                         FileContentPart.FromProviderReference(
                             "video/mp4",
-                            new Dictionary<string, string>
-                            {
-                                ["openai"] = uploaded.ProviderReference.Id,
-                            }
+                            uploaded.ProviderReference
                         ),
                         new TextContentPart(
                             "Describe what happens in this video, including approximate timestamps."
@@ -91,7 +88,7 @@ try
 finally
 {
     await files.DeleteAsync(
-        new OpenAIFileReference(uploaded.ProviderReference.Id),
+        new OpenAIFileReference(uploaded.ProviderReference["openai"]),
         CancellationToken.None
     );
 }

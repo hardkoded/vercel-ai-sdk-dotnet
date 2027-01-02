@@ -23,7 +23,7 @@ One decision question. Maps to `DecisionModelV4Question`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L13)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L14)
 
 ## Constructors
 
@@ -48,7 +48,7 @@ Creates a question.
 | `instructions` | [DecisionInput](/api/Vercel.AI.Operations/DecisionInput/) | Instructions as a string, JSON object, or JSON array. Every question type may leave them null when the provider supports it. |
 | `criteria` | [DecisionCriteria](/api/Vercel.AI.Operations/DecisionCriteria/) | [DecisionChoiceCriteria](/api/Vercel.AI.Operations/DecisionChoiceCriteria/) for a choice, [DecisionScoreCriteria](/api/Vercel.AI.Operations/DecisionScoreCriteria/) for a score, and an optional [DecisionBooleanCriteria](/api/Vercel.AI.Operations/DecisionBooleanCriteria/) for a boolean. A box question has no criteria. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L25)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L26)
 
 ## Properties
 
@@ -67,7 +67,7 @@ Choice options, ordered score levels, or optional boolean descriptions. A box qu
 
 **Value:** [DecisionCriteria](/api/Vercel.AI.Operations/DecisionCriteria/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L52)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L53)
 
 <a id="Vercel_AI_Operations_DecisionQuestion_HasCriteria_"></a>
 <a id="Vercel_AI_Operations_DecisionQuestion_HasCriteria"></a>
@@ -86,7 +86,7 @@ false omits the field.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L59)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L60)
 
 <a id="Vercel_AI_Operations_DecisionQuestion_HasInstructions_"></a>
 <a id="Vercel_AI_Operations_DecisionQuestion_HasInstructions"></a>
@@ -105,7 +105,7 @@ the field, as upstream does for an absent or `undefined` value.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L49)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L50)
 
 <a id="Vercel_AI_Operations_DecisionQuestion_Instructions_"></a>
 <a id="Vercel_AI_Operations_DecisionQuestion_Instructions"></a>
@@ -122,7 +122,7 @@ Instructions. A string, JSON object, or JSON array. May be null for every questi
 
 **Value:** [DecisionInput](/api/Vercel.AI.Operations/DecisionInput/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L42)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L43)
 
 <a id="Vercel_AI_Operations_DecisionQuestion_Type_"></a>
 <a id="Vercel_AI_Operations_DecisionQuestion_Type"></a>
@@ -139,4 +139,4 @@ public string Type { get; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L39)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Decide.cs#L40)

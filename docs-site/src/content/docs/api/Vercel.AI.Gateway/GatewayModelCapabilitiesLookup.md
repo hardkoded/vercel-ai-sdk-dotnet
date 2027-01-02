@@ -23,7 +23,7 @@ Public model capability lookup. Maps to `gatewayModelCapabilities`.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalog.cs#L4374)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalog.cs#L4360)
 
 ## Methods
 
@@ -51,4 +51,4 @@ catalog does not list. The result is a copy: changing it does not change the cat
 
 **Returns:** [GatewayModelCapabilitiesResult](/api/Vercel.AI.Gateway/GatewayModelCapabilitiesResult/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalog.cs#L4382)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewayModelCatalog.cs#L4368)

@@ -208,7 +208,7 @@ Reads `detail.error`, then the shared OpenAI-compatible error message.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L174)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/DeepInfra/DeepInfraImageModel.cs#L179)
 
 <a id="Vercel_AI_DeepInfra_DeepInfraImageModel_ResolveMaxImagesPerCallAsync_"></a>
 <a id="Vercel_AI_DeepInfra_DeepInfraImageModel_ResolveMaxImagesPerCallAsync_System_Threading_CancellationToken_"></a>

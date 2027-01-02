@@ -163,7 +163,7 @@ public sealed class MiniMaxProvider : ProviderBase
 }
 
 /// <summary>The Messages provider behind <see cref="MiniMaxProvider"/>.</summary>
-internal sealed class MiniMaxMessagesProvider : AnthropicProvider
+internal sealed class MiniMaxMessagesProvider : AnthropicMessagesProvider
 {
     private static readonly IReadOnlyDictionary<string, string> NoUrls =
         new Dictionary<string, string>();

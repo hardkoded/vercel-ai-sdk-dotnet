@@ -139,7 +139,7 @@ public sealed class GoogleVertexPartnerOptions
 /// Anthropic on Vertex. Sends the Anthropic Messages body to <c>rawPredict</c> with <c>anthropic_version</c> in the body.
 /// Vertex does not accept URL sources or strict tools. Native output is opt-in.
 /// </summary>
-public sealed class GoogleVertexAnthropicProvider : AnthropicProvider
+public sealed class GoogleVertexAnthropicProvider : AnthropicMessagesProvider
 {
     /// <summary>Provider id reported by language models.</summary>
     public const string ModelProviderName = "googleVertex.anthropic.messages";
@@ -185,12 +185,6 @@ public sealed class GoogleVertexAnthropicProvider : AnthropicProvider
 
     /// <summary>Publisher base URL.</summary>
     public string BaseUrl => Options.BaseUrl;
-
-    /// <summary>Returns null: Vertex has no Skills API.</summary>
-    public override Operations.ISkillStore? SkillStore()
-    {
-        return null;
-    }
 
     /// <inheritdoc />
     protected internal override bool SupportsNativeStructuredOutput =>

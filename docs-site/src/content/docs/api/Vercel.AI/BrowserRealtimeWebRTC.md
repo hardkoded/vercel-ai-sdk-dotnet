@@ -26,7 +26,7 @@ microphone and the model's audio. Maps to `BrowserRealtimeWebRTC`.
 
 **Implements:** [IDisposable](https://learn.microsoft.com/dotnet/api/system.idisposable)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L123)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L132)
 
 ## Constructors
 
@@ -49,7 +49,7 @@ Creates a transport.
 | --- | --- | --- |
 | `options` | [BrowserRealtimeWebRTCOptions](/api/Vercel.AI/BrowserRealtimeWebRTCOptions/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L152)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L161)
 
 ## Methods
 
@@ -74,7 +74,7 @@ Starts a session, replacing any current one. Maps to `connect`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L165)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L174)
 
 <a id="Vercel_AI_BrowserRealtimeWebRTC_Dispose_"></a>
 <a id="Vercel_AI_BrowserRealtimeWebRTC_Dispose"></a>
@@ -89,7 +89,7 @@ public void Dispose()
 
 Retires the connection and releases what it owns. Maps to `dispose`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L705)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L714)
 
 <a id="Vercel_AI_BrowserRealtimeWebRTC_FinishAsync_"></a>
 <a id="Vercel_AI_BrowserRealtimeWebRTC_FinishAsync"></a>
@@ -106,7 +106,7 @@ Delivers events already received, then stops. Maps to `finish`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L591)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L600)
 
 <a id="Vercel_AI_BrowserRealtimeWebRTC_ResumePlaybackAsync_"></a>
 <a id="Vercel_AI_BrowserRealtimeWebRTC_ResumePlaybackAsync"></a>
@@ -123,7 +123,7 @@ Resumes the model's audio. Maps to `resumePlayback`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L574)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L583)
 
 <a id="Vercel_AI_BrowserRealtimeWebRTC_SendEventAsync_"></a>
 <a id="Vercel_AI_BrowserRealtimeWebRTC_SendEventAsync_Vercel_AI_Provider_RealtimeModelV4ClientEvent_System_Func_System_Boolean__"></a>
@@ -147,7 +147,7 @@ Sends a client event. Throws before queueing when the data channel is not open. 
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L560)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L569)
 
 <a id="Vercel_AI_BrowserRealtimeWebRTC_StartCaptureAsync_"></a>
 <a id="Vercel_AI_BrowserRealtimeWebRTC_StartCaptureAsync_Vercel_AI_IRealtimeMediaStream_"></a>
@@ -170,7 +170,7 @@ Starts publishing a microphone, replacing the current one. Maps to `startCapture
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L627)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L636)
 
 <a id="Vercel_AI_BrowserRealtimeWebRTC_StopCaptureAsync_"></a>
 <a id="Vercel_AI_BrowserRealtimeWebRTC_StopCaptureAsync"></a>
@@ -187,7 +187,7 @@ Stops publishing the microphone. Maps to `stopCapture`.
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L594)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L603)
 
 <a id="Vercel_AI_BrowserRealtimeWebRTC_StopPlayback_"></a>
 <a id="Vercel_AI_BrowserRealtimeWebRTC_StopPlayback"></a>
@@ -202,4 +202,4 @@ public void StopPlayback()
 
 Pauses the model's audio. Maps to `stopPlayback`.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L585)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeWebRTC.cs#L594)

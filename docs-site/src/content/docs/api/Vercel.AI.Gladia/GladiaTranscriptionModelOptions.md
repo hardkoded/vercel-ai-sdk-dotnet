@@ -111,7 +111,7 @@ public bool? Chapterization { get; set; }
 ```
 
 
-Whether to split the transcription into chapters.
+Whether to split the transcription into chapters. Deprecated upstream: Gladia v2 ignores it, with an unsupported warning.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
@@ -145,7 +145,7 @@ public string? ContextPrompt { get; set; }
 ```
 
 
-Context to guide the transcription.
+Context to guide the transcription. Deprecated upstream: Gladia v2 ignores it, with an unsupported warning.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
@@ -247,7 +247,7 @@ public bool? DetectLanguage { get; set; }
 ```
 
 
-Whether to detect the language automatically.
+Whether to detect the language automatically. Deprecated upstream: use [LanguageConfig](#Vercel_AI_Gladia_GladiaTranscriptionModelOptions_LanguageConfig).
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
@@ -298,7 +298,7 @@ public bool? DisplayMode { get; set; }
 ```
 
 
-Whether to enable display mode.
+Whether to enable display mode. Deprecated upstream: Gladia v2 ignores it, with an unsupported warning.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
@@ -315,7 +315,7 @@ public bool? EnableCodeSwitching { get; set; }
 ```
 
 
-Whether to enable code switching.
+Whether to enable code switching. Deprecated upstream: use [LanguageConfig](#Vercel_AI_Gladia_GladiaTranscriptionModelOptions_LanguageConfig).
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
@@ -383,7 +383,7 @@ public bool? Moderation { get; set; }
 ```
 
 
-Whether to moderate the content.
+Whether to moderate the content. Deprecated upstream: Gladia v2 ignores it, with an unsupported warning.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
@@ -400,7 +400,7 @@ public bool? NameConsistency { get; set; }
 ```
 
 
-Whether to keep names consistent.
+Whether to keep names consistent. Deprecated upstream: Gladia v2 ignores it, with an unsupported warning.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
@@ -553,7 +553,7 @@ public bool? StructuredDataExtraction { get; set; }
 ```
 
 
-Whether to extract structured data.
+Whether to extract structured data. Deprecated upstream: Gladia v2 ignores it, with an unsupported warning.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
@@ -570,7 +570,7 @@ public GladiaStructuredDataExtractionConfig? StructuredDataExtractionConfig { ge
 ```
 
 
-Configuration of the structured data extraction.
+Configuration of the structured data extraction. Deprecated upstream: Gladia v2 ignores it, with an unsupported warning.
 
 **Value:** [GladiaStructuredDataExtractionConfig](/api/Vercel.AI.Gladia/GladiaStructuredDataExtractionConfig/)
 

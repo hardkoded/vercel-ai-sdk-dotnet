@@ -15,7 +15,7 @@ Namespace: [Vercel.AI.Perplexity](/api/Vercel.AI.Perplexity/)
 
 
 ```csharp
-public sealed class PerplexityProvider : OpenAICompatibleProvider, ISkillStoreProvider, IDecisionProvider
+public sealed class PerplexityProvider : OpenAICompatibleProvider, IFileStoreProvider, ISkillStoreProvider, IDecisionProvider
 ```
 
 
@@ -27,7 +27,7 @@ Sonar PDF input, video input, and image or video results have no Agent API equiv
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object) → [ProviderBase](/api/Vercel.AI.Provider/ProviderBase/) → [OpenAICompatibleProvider](/api/Vercel.AI.OpenAICompatible/OpenAICompatibleProvider/)
 
-**Implements:** [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/), [IDecisionProvider](/api/Vercel.AI.Operations/IDecisionProvider/)
+**Implements:** [IFileStoreProvider](/api/Vercel.AI.Operations/IFileStoreProvider/), [ISkillStoreProvider](/api/Vercel.AI.Operations/ISkillStoreProvider/), [IDecisionProvider](/api/Vercel.AI.Operations/IDecisionProvider/)
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Perplexity/PerplexityProvider.cs#L19)
 

@@ -32,7 +32,7 @@ public sealed class UploadFileProviderOptionsTests
                 CancellationToken.None
             );
 
-        Assert.False(string.IsNullOrEmpty(result.ProviderReference.Id));
+        Assert.False(string.IsNullOrEmpty(result.ProviderReference["google"]));
     }
 
     [Fact]
@@ -51,7 +51,7 @@ public sealed class UploadFileProviderOptionsTests
                 CancellationToken.None
             );
 
-        Assert.False(string.IsNullOrEmpty(result.ProviderReference.Id));
+        Assert.False(string.IsNullOrEmpty(result.ProviderReference["google"]));
     }
 
     [Fact]
@@ -74,6 +74,6 @@ public sealed class UploadFileProviderOptionsTests
                 CancellationToken.None
             );
 
-        Assert.False(string.IsNullOrEmpty(result.ProviderReference.Id));
+        Assert.False(string.IsNullOrEmpty(result.ProviderReference["google"]));
     }
 }

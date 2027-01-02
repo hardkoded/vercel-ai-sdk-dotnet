@@ -23,7 +23,7 @@ Downloaded Anthropic file bytes.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L438)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L449)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates a download.
 | `content` | [Stream](https://learn.microsoft.com/dotnet/api/system.io.stream) |  |
 | `mediaType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L441)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L452)
 
 ## Properties
 
@@ -66,7 +66,7 @@ File contents.
 
 **Value:** [Stream](https://learn.microsoft.com/dotnet/api/system.io.stream)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L451)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L462)
 
 <a id="Vercel_AI_Anthropic_AnthropicFileDownload_MediaType_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicFileDownload_MediaType"></a>
@@ -83,7 +83,7 @@ Content type with parameters removed. Null when the response has none.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L454)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L465)
 
 <a id="Vercel_AI_Anthropic_AnthropicFileDownload_Warnings_"></a>
 <a id="Vercel_AI_Anthropic_AnthropicFileDownload_Warnings"></a>
@@ -100,4 +100,4 @@ Always empty.
 
 **Value:** [IReadOnlyList&lt;ModelWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L448)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Anthropic/AnthropicFiles.cs#L459)

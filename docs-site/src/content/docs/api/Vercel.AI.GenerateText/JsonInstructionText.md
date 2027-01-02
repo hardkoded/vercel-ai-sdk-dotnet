@@ -21,7 +21,7 @@ public readonly struct JsonInstructionText
 
 An optional string that can be omitted, null, or set. Distinguishes a missing argument from null.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/InjectJsonInstruction.cs#L10)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/InjectJsonInstruction.cs#L11)
 
 ## Properties
 
@@ -40,7 +40,7 @@ True when the caller passed a value, including null.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/InjectJsonInstruction.cs#L19)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/InjectJsonInstruction.cs#L20)
 
 <a id="Vercel_AI_GenerateText_JsonInstructionText_Null_"></a>
 <a id="Vercel_AI_GenerateText_JsonInstructionText_Null"></a>
@@ -57,7 +57,7 @@ The argument was passed as null.
 
 **Value:** [JsonInstructionText](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/InjectJsonInstruction.cs#L28)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/InjectJsonInstruction.cs#L29)
 
 <a id="Vercel_AI_GenerateText_JsonInstructionText_Unset_"></a>
 <a id="Vercel_AI_GenerateText_JsonInstructionText_Unset"></a>
@@ -74,7 +74,7 @@ The argument was omitted.
 
 **Value:** [JsonInstructionText](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/InjectJsonInstruction.cs#L25)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/InjectJsonInstruction.cs#L26)
 
 <a id="Vercel_AI_GenerateText_JsonInstructionText_Value_"></a>
 <a id="Vercel_AI_GenerateText_JsonInstructionText_Value"></a>
@@ -91,7 +91,7 @@ The text, when [IsSet](#Vercel_AI_GenerateText_JsonInstructionText_IsSet) is tru
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/InjectJsonInstruction.cs#L22)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/InjectJsonInstruction.cs#L23)
 
 ## Methods
 
@@ -116,4 +116,4 @@ The argument was passed as `value`.
 
 **Returns:** [JsonInstructionText](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/InjectJsonInstruction.cs#L31)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/GenerateText/InjectJsonInstruction.cs#L32)

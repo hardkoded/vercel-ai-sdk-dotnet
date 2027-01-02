@@ -94,11 +94,11 @@ public sealed class AnthropicEvaluationResult
 /// <summary>Builds and scores Anthropic evaluation requests on the Messages API.</summary>
 public sealed class AnthropicEvaluationModel : IRubricModel
 {
-    private readonly AnthropicProvider _provider;
+    private readonly AnthropicMessagesProvider _provider;
     private readonly string _modelId;
 
     /// <summary>Creates an evaluation model.</summary>
-    public AnthropicEvaluationModel(AnthropicProvider provider, string modelId)
+    public AnthropicEvaluationModel(AnthropicMessagesProvider provider, string modelId)
     {
         _provider = provider;
         _modelId = modelId;

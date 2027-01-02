@@ -25,7 +25,7 @@ Arguments of [Prepare(BrowserRealtimeLivePrepareOptions)](/api/Vercel.AI/Browser
 
 **Derived:** [BrowserRealtimeLiveConnectOptions](/api/Vercel.AI/BrowserRealtimeLiveConnectOptions/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L84)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L87)
 
 ## Properties
 
@@ -44,7 +44,7 @@ Whether to capture the microphone. Defaults to true. Maps to `capture`.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L90)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L93)
 
 <a id="Vercel_AI_BrowserRealtimeLivePrepareOptions_Stream_"></a>
 <a id="Vercel_AI_BrowserRealtimeLivePrepareOptions_Stream"></a>
@@ -61,4 +61,4 @@ Caller-owned media. Its tracks are never stopped. Maps to `stream`.
 
 **Value:** [IRealtimeMediaStream](/api/Vercel.AI/IRealtimeMediaStream/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L87)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Realtime/BrowserRealtimeLiveWebSocket.cs#L90)

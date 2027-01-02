@@ -21,7 +21,7 @@ public enum GoogleTranscriptionMode
 
 Transcription output formatting. Maps to the `mode` enum.
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L12)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L14)
 
 ## Fields
 
@@ -39,7 +39,7 @@ Smart = 0
 
 **Value:** [GoogleTranscriptionMode](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L15)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L17)
 
 <a id="Vercel_AI_Google_GoogleTranscriptionMode_Verbatim"></a>
 
@@ -55,4 +55,4 @@ Verbatim = 1
 
 **Value:** [GoogleTranscriptionMode](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L18)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleTranscriptionModelOptions.cs#L20)

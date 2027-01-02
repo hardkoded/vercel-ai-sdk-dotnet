@@ -23,18 +23,18 @@ One provider call preserved on the result.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L216)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L213)
 
 ## Constructors
 
 <a id="Vercel_AI_Operations_ImageCallResult__ctor_"></a>
-<a id="Vercel_AI_Operations_ImageCallResult__ctor_System_Collections_Generic_IReadOnlyList_Vercel_AI_Operations_GeneratedImage__System_Nullable_System_Text_Json_JsonElement__Vercel_AI_Operations_ProviderResponse_System_Collections_Generic_IReadOnlyList_Vercel_AI_Operations_OperationWarning__Vercel_AI_Operations_OperationUsage_"></a>
+<a id="Vercel_AI_Operations_ImageCallResult__ctor_System_Collections_Generic_IReadOnlyList_Vercel_AI_Operations_GeneratedImage__System_Nullable_System_Text_Json_JsonElement__Vercel_AI_Operations_ProviderResponse_System_Collections_Generic_IReadOnlyList_Vercel_AI_Operations_OperationWarning__Vercel_AI_Provider_ImageModelUsage_"></a>
 
-### `ImageCallResult(IReadOnlyList<GeneratedImage>, JsonElement?, ProviderResponse, IReadOnlyList<OperationWarning>, OperationUsage?)`
+### `ImageCallResult(IReadOnlyList<GeneratedImage>, JsonElement?, ProviderResponse, IReadOnlyList<OperationWarning>, ImageModelUsage?)`
 
 
 ```csharp
-public ImageCallResult(IReadOnlyList<GeneratedImage> images, JsonElement? providerMetadata, ProviderResponse response, IReadOnlyList<OperationWarning> warnings, OperationUsage? usage)
+public ImageCallResult(IReadOnlyList<GeneratedImage> images, JsonElement? providerMetadata, ProviderResponse response, IReadOnlyList<OperationWarning> warnings, ImageModelUsage? usage)
 ```
 
 
@@ -48,9 +48,9 @@ Creates a call record.
 | `providerMetadata` | [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement) |  |
 | `response` | [ProviderResponse](/api/Vercel.AI.Operations/ProviderResponse/) |  |
 | `warnings` | [IReadOnlyList&lt;OperationWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
-| `usage` | [OperationUsage](/api/Vercel.AI.Operations/OperationUsage/) |  |
+| `usage` | [ImageModelUsage](/api/Vercel.AI.Provider/ImageModelUsage/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L219)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L216)
 
 ## Properties
 
@@ -69,7 +69,7 @@ Images from this call.
 
 **Value:** [IReadOnlyList&lt;GeneratedImage&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L235)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L232)
 
 <a id="Vercel_AI_Operations_ImageCallResult_ProviderMetadata_"></a>
 <a id="Vercel_AI_Operations_ImageCallResult_ProviderMetadata"></a>
@@ -86,7 +86,7 @@ Provider metadata from this call.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L238)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L235)
 
 <a id="Vercel_AI_Operations_ImageCallResult_Response_"></a>
 <a id="Vercel_AI_Operations_ImageCallResult_Response"></a>
@@ -103,7 +103,7 @@ Response metadata.
 
 **Value:** [ProviderResponse](/api/Vercel.AI.Operations/ProviderResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L241)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L238)
 
 <a id="Vercel_AI_Operations_ImageCallResult_Usage_"></a>
 <a id="Vercel_AI_Operations_ImageCallResult_Usage"></a>
@@ -112,15 +112,15 @@ Response metadata.
 
 
 ```csharp
-public OperationUsage? Usage { get; }
+public ImageModelUsage? Usage { get; }
 ```
 
 
 Usage from this call.
 
-**Value:** [OperationUsage](/api/Vercel.AI.Operations/OperationUsage/)
+**Value:** [ImageModelUsage](/api/Vercel.AI.Provider/ImageModelUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L247)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L244)
 
 <a id="Vercel_AI_Operations_ImageCallResult_Warnings_"></a>
 <a id="Vercel_AI_Operations_ImageCallResult_Warnings"></a>
@@ -137,4 +137,4 @@ Warnings from this call.
 
 **Value:** [IReadOnlyList&lt;OperationWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L244)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L241)

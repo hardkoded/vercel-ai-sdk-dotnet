@@ -81,6 +81,24 @@ Maps to `googleAuthOptions`.
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L44)
 
+<a id="Vercel_AI_Google_GoogleVertexAnthropicOptions_GoogleCredentials_"></a>
+<a id="Vercel_AI_Google_GoogleVertexAnthropicOptions_GoogleCredentials"></a>
+
+### GoogleCredentials
+
+
+```csharp
+public GoogleCredentials? GoogleCredentials { get; set; }
+```
+
+
+The service account that [GoogleVertexEdge](/api/Vercel.AI.Google/GoogleVertexEdge/) signs in with when [GenerateAuthToken](#Vercel_AI_Google_GoogleVertexAnthropicOptions_GenerateAuthToken) is not set.
+When null, it is read from the environment. Maps to `googleCredentials`.
+
+**Value:** [GoogleCredentials](/api/Vercel.AI.Google/GoogleCredentials/)
+
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L50)
+
 <a id="Vercel_AI_Google_GoogleVertexAnthropicOptions_Headers_"></a>
 <a id="Vercel_AI_Google_GoogleVertexAnthropicOptions_Headers"></a>
 
@@ -149,4 +167,4 @@ This does not enable strict tool input schemas.
 
 **Value:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L51)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleVertexPartners.cs#L57)

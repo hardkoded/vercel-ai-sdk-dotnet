@@ -330,7 +330,7 @@ public OpenAIPromptCacheRetention? PromptCacheRetention { get; set; }
 ```
 
 
-The retention policy of the prompt cache. Prefer [PromptCacheOptions](#Vercel_AI_OpenAI_OpenAILanguageModelResponsesOptions_PromptCacheOptions) for GPT-5.6 and later models.
+The retention policy of the prompt cache. Deprecated upstream for GPT-5.6 and later models: use [PromptCacheOptions](#Vercel_AI_OpenAI_OpenAILanguageModelResponsesOptions_PromptCacheOptions).
 
 **Value:** `OpenAIPromptCacheRetention?`
 

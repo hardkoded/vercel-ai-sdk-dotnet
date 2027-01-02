@@ -123,7 +123,7 @@ Cancels a batch.
 
 **Returns:** [Task&lt;BatchCancelResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleBatchApi.cs#L291)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleBatchApi.cs#L290)
 
 <a id="Vercel_AI_Google_GoogleBatchApi_DoGetResultsAsync_"></a>
 <a id="Vercel_AI_Google_GoogleBatchApi_DoGetResultsAsync_Vercel_AI_Operations_BatchOperationCall_System_Threading_CancellationToken_"></a>
@@ -138,6 +138,9 @@ public override Task<IAsyncEnumerable<BatchItem>> DoGetResultsAsync(BatchOperati
 
 Opens the result stream. Errors found while opening, such as a batch that is not complete, throw from the task.
 Errors found while reading, such as a malformed row, throw from the stream.
+Results that are cancelled before the first read get one enumerator that is disposed without being moved. A
+sequence that already holds a resource, such as an HTTP response, releases it in that disposal. A C# iterator
+does not: disposing one that never started runs none of its code.
 
 **Parameters**
 
@@ -172,7 +175,7 @@ Reads status.
 
 **Returns:** [Task&lt;BatchStatus&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleBatchApi.cs#L281)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleBatchApi.cs#L280)
 
 <a id="Vercel_AI_Google_GoogleBatchApi_DoListAsync_"></a>
 <a id="Vercel_AI_Google_GoogleBatchApi_DoListAsync_Vercel_AI_Operations_BatchOperationCall_System_Threading_CancellationToken_"></a>
@@ -196,7 +199,7 @@ Lists batches. The implementation is invoked on this instance.
 
 **Returns:** [Task&lt;BatchListResult&gt;](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleBatchApi.cs#L310)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Google/GoogleBatchApi.cs#L309)
 
 <a id="Vercel_AI_Google_GoogleBatchApi_DoStartAsync_"></a>
 <a id="Vercel_AI_Google_GoogleBatchApi_DoStartAsync_Vercel_AI_Operations_BatchOperationCall_System_Threading_CancellationToken_"></a>
