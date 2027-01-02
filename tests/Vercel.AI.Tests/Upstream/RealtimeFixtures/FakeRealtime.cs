@@ -10,7 +10,7 @@ using Vercel.AI.Provider;
 namespace Vercel.AI.Tests.Upstream.RealtimeFixtures;
 
 /// <summary>Port of <c>__fixtures__/fake-realtime.ts</c> <c>liveModel</c>.</summary>
-public sealed class FakeRealtimeModel
+public class FakeRealtimeModel
     : IClientRealtimeModel,
         ICapableRealtimeModel,
         IWebSocketConfigRealtimeModel,
