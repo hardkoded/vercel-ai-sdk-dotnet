@@ -5,6 +5,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Vercel.AI.Provider;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Google;
 
@@ -13,6 +14,18 @@ namespace Vercel.AI.Google;
 /// </summary>
 public sealed class GoogleVertexTranscriptionModelOptions : SharedProviderOptions
 {
+    /// <summary>Maps to <c>googleVertexTranscriptionProviderOptionsSchema</c>.</summary>
+    internal static readonly IReadOnlyDictionary<string, OptionValidator> Shape = new Dictionary<
+        string,
+        OptionValidator
+    >
+    {
+        ["languageCodes"] = ProviderOptionShape.ArrayOf(ProviderOptionShape.String()),
+        ["enableAutomaticPunctuation"] = ProviderOptionShape.Boolean(),
+        ["enableWordTimeOffsets"] = ProviderOptionShape.Boolean(),
+        ["region"] = ProviderOptionShape.String(),
+    };
+
     /// <inheritdoc />
     protected override IReadOnlyDictionary<string, JsonElement> Entries => ToProviderOptions();
 

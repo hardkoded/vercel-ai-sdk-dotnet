@@ -93,23 +93,15 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
         }
 
         var timestamp = _provider.Clock();
+        var googleOptions = ParseOptions(call.ProviderOptionsElement);
         var body = BuildRequest(
             ModelId,
             new AudioInput(call.Audio, call.MediaType, null),
-            TranscriptionConfig(call.ProviderOptionsElement)
+            TranscriptionConfig(googleOptions)
         );
-        if (
-            GoogleJson.TryObject(call.ProviderOptionsElement, "google", out var googleOptions)
-            && googleOptions.TryGetProperty("store", out var store)
-        )
+        if (googleOptions is { } parsed && parsed.TryGetProperty("store", out var store))
         {
-            body["store"] = store.ValueKind is JsonValueKind.True or JsonValueKind.False
-                ? store.GetBoolean()
-                : throw new InvalidArgumentException(
-                    "providerOptions",
-                    googleOptions.GetRawText(),
-                    "invalid google provider options"
-                );
+            body["store"] = store.GetBoolean();
         }
 
         var headers = await _provider.HeadersAsync(cancellationToken).ConfigureAwait(false);
@@ -228,6 +220,7 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
 
         var timestamp = _provider.Clock();
         var warnings = new List<OperationWarning>();
+        var googleOptions = ParseOptions(call.ProviderOptionsElement);
 
         ValidateLiveInputAudioFormat(call.InputAudioFormat);
 
@@ -262,9 +255,8 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
             )
             .ToDictionary(pair => pair.Key, pair => pair.Value);
 
-        var options = call.ProviderOptionsElement;
         var manualActivityDetection =
-            GoogleJson.TryObject(options, "google", out var google)
+            googleOptions is { } google
             && GoogleJson.TryObject(google, "streaming", out var streaming)
             && GoogleJson.TryObject(streaming, "automaticActivityDetection", out var detection)
             && detection.TryGetProperty("disabled", out var disabled)
@@ -275,7 +267,7 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
         var setup = new JsonObject
         {
             ["model"] = GoogleModelPath.Get(ModelId),
-            ["inputAudioTranscription"] = BuildAudioTranscriptionConfig(options)
+            ["inputAudioTranscription"] = BuildAudioTranscriptionConfig(googleOptions)
                 ?? new JsonObject(),
         };
         if (manualActivityDetection)
@@ -337,6 +329,14 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
         return body;
     }
 
+    // Maps to parseOptions.
+    private static JsonElement? ParseOptions(JsonElement providerOptions) =>
+        GoogleTranscriptionOptionsJson.Parse(
+            providerOptions,
+            GoogleTranscriptionOptionsJson.Shape,
+            GoogleProvider.ProviderName
+        );
+
     // Maps to googleInteractionsTranscriptionResponseSchema.
     private static JsonElement ValidateResponse(JsonElement value)
     {
@@ -383,9 +383,9 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
     }
 
     /// <summary>Builds Google's <c>AudioTranscriptionConfig</c> from provider options, or null when none are set.</summary>
-    private static JsonObject? BuildAudioTranscriptionConfig(JsonElement providerOptions)
+    private static JsonObject? BuildAudioTranscriptionConfig(JsonElement? googleOptions)
     {
-        if (!GoogleJson.TryObject(providerOptions, "google", out var options))
+        if (googleOptions is not { } options)
         {
             return null;
         }
@@ -402,10 +402,7 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
             }
         )
         {
-            if (
-                options.TryGetProperty(name, out var value)
-                && value.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined)
-            )
+            if (options.TryGetProperty(name, out var value))
             {
                 config[name] = GoogleJson.Clone(value);
             }
@@ -430,9 +427,9 @@ public sealed class GoogleTranscriptionModel : ITranscriptionModel, ITranscripti
     }
 
     /// <summary>Maps <c>google</c> options onto <c>transcription_config</c>, or null when none are set.</summary>
-    private static JsonObject? TranscriptionConfig(JsonElement providerOptions)
+    private static JsonObject? TranscriptionConfig(JsonElement? googleOptions)
     {
-        if (!GoogleJson.TryObject(providerOptions, "google", out var options))
+        if (googleOptions is not { } options)
         {
             return null;
         }
