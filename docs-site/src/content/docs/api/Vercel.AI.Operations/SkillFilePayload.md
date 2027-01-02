@@ -23,18 +23,18 @@ Normalized skill file passed to the provider.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L432)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L428)
 
 ## Constructors
 
 <a id="Vercel_AI_Operations_SkillFilePayload__ctor_"></a>
-<a id="Vercel_AI_Operations_SkillFilePayload__ctor_System_String_Vercel_AI_Operations_UploadData_System_String_"></a>
+<a id="Vercel_AI_Operations_SkillFilePayload__ctor_System_String_Vercel_AI_Operations_UploadData_"></a>
 
-### SkillFilePayload(string?, UploadData, string?)
+### SkillFilePayload(string?, UploadData)
 
 
 ```csharp
-public SkillFilePayload(string? path, UploadData data, string? mediaType = null)
+public SkillFilePayload(string? path, UploadData data)
 ```
 
 
@@ -46,9 +46,8 @@ Creates a payload.
 | --- | --- | --- |
 | `path` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `data` | [UploadData](/api/Vercel.AI.Operations/UploadData/) |  |
-| `mediaType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L435)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L431)
 
 ## Properties
 
@@ -67,24 +66,7 @@ Tagged data.
 
 **Value:** [UploadData](/api/Vercel.AI.Operations/UploadData/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L446)
-
-<a id="Vercel_AI_Operations_SkillFilePayload_MediaType_"></a>
-<a id="Vercel_AI_Operations_SkillFilePayload_MediaType"></a>
-
-### MediaType
-
-
-```csharp
-public string? MediaType { get; }
-```
-
-
-Media type.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L449)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L441)
 
 <a id="Vercel_AI_Operations_SkillFilePayload_Path_"></a>
 <a id="Vercel_AI_Operations_SkillFilePayload_Path"></a>
@@ -101,4 +83,4 @@ Path inside the skill.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L443)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Upload.cs#L438)
