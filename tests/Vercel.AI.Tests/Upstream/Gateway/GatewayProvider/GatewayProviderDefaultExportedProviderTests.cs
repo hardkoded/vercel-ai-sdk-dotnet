@@ -189,7 +189,10 @@ public sealed class GatewayProviderDefaultExportedProviderTests
             var headers = server.RequestHeaders();
             Assert.Equal("Bearer test-api-key-123", headers["authorization"]);
             Assert.Equal("api-key", headers["ai-gateway-auth-method"]);
-            Assert.StartsWith("ai-sdk-gateway/", headers["user-agent"]);
+            Assert.StartsWith(
+                "ai-sdk-gateway/",
+                string.Join(" ", server.Calls[0].Headers.GetValues("user-agent"))
+            );
         }
         finally
         {

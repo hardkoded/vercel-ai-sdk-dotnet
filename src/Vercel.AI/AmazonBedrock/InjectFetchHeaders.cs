@@ -20,7 +20,7 @@ public static class InjectFetchHeaders
     /// <param name="customHeaders">The headers to inject. They win over the init headers.</param>
     /// <param name="fetch">The wrapped fetch. It receives the URL and the merged headers.</param>
     /// <param name="runtimeEnvironmentUserAgent">
-    /// The runtime segment of the user agent. Defaults to <c>runtime/dotnet</c>.
+    /// The runtime segment of the user agent. A null value means <c>dotnet/{version}</c>.
     /// Maps to <c>getRuntimeEnvironmentUserAgent()</c>.
     /// </param>
     /// <param name="version">The SDK version in the user agent. Defaults to the SDK version. Maps to <c>VERSION</c>.</param>
@@ -31,7 +31,7 @@ public static class InjectFetchHeaders
     > Create<TResponse>(
         IReadOnlyDictionary<string, string> customHeaders,
         Func<string, IReadOnlyDictionary<string, string>, Task<TResponse>> fetch,
-        string runtimeEnvironmentUserAgent = "runtime/dotnet",
+        string? runtimeEnvironmentUserAgent = null,
         string? version = null
     )
     {
@@ -56,7 +56,7 @@ public static class InjectFetchHeaders
             var headers = ProviderValues.WithUserAgentSuffix(
                 merged.ToDictionary(pair => pair.Key, pair => (string?)pair.Value),
                 "ai-sdk-amazon-bedrock/" + (version ?? AiSdkVersion.Version),
-                runtimeEnvironmentUserAgent
+                runtimeEnvironmentUserAgent ?? ApiCall.GetRuntimeEnvironmentUserAgent()
             );
             return fetch(input, headers);
         };

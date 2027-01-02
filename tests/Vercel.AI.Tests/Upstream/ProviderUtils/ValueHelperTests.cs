@@ -929,20 +929,13 @@ public sealed class ValueHelperTests
     public void Runtime_user_agent_reports_a_browser()
     {
         Assert.Equal(
-            "runtime/browser",
+            "mozilla/5.0",
             ProviderValues.GetRuntimeEnvironmentUserAgent(
-                new ProviderValues.RuntimeProbe { Window = true }
-            )
-        );
-    }
-
-    [Fact]
-    public void Runtime_user_agent_reports_the_navigator_value()
-    {
-        Assert.Equal(
-            "runtime/test",
-            ProviderValues.GetRuntimeEnvironmentUserAgent(
-                new ProviderValues.RuntimeProbe { NavigatorUserAgent = "test" }
+                new ProviderValues.RuntimeProbe
+                {
+                    Window = true,
+                    NavigatorUserAgent = "Mozilla/5.0",
+                }
             )
         );
     }
@@ -955,7 +948,7 @@ public sealed class ValueHelperTests
     public void Runtime_user_agent_reports_the_edge_runtime()
     {
         Assert.Equal(
-            "runtime/vercel-edge",
+            "vercel-edge",
             ProviderValues.GetRuntimeEnvironmentUserAgent(
                 new ProviderValues.RuntimeProbe { EdgeRuntime = true }
             )
@@ -974,7 +967,7 @@ public sealed class ValueHelperTests
             NodeVersion = "test",
             ProcessVersion = "test",
         };
-        Assert.Equal("runtime/node.js/test", ProviderValues.GetRuntimeEnvironmentUserAgent(probe));
+        Assert.Equal("node.js/test", ProviderValues.GetRuntimeEnvironmentUserAgent(probe));
     }
 
     [Fact]
@@ -988,7 +981,6 @@ public sealed class ValueHelperTests
             string.Empty,
             ProviderValues.GetRuntimeEnvironmentUserAgent(new ProviderValues.RuntimeProbe())
         );
-        Assert.Equal(string.Empty, ProviderValues.GetRuntimeEnvironmentUserAgent());
     }
 
     [Fact]

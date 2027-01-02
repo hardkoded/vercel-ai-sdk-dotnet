@@ -31,11 +31,11 @@ Maps to `injectFetchHeaders` in `inject-fetch-headers.ts`.
 <a id="Vercel_AI_AmazonBedrock_InjectFetchHeaders_Create_"></a>
 <a id="Vercel_AI_AmazonBedrock_InjectFetchHeaders_Create__1_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Func_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__System_Threading_Tasks_Task___0___System_String_System_String_"></a>
 
-### `Create<TResponse>(IReadOnlyDictionary<string, string>, Func<string, IReadOnlyDictionary<string, string>, Task<TResponse>>, string, string?)`
+### `Create<TResponse>(IReadOnlyDictionary<string, string>, Func<string, IReadOnlyDictionary<string, string>, Task<TResponse>>, string?, string?)`
 
 
 ```csharp
-public static Func<string, IReadOnlyDictionary<string, string?>?, Task<TResponse>> Create<TResponse>(IReadOnlyDictionary<string, string> customHeaders, Func<string, IReadOnlyDictionary<string, string>, Task<TResponse>> fetch, string runtimeEnvironmentUserAgent = "runtime/dotnet", string? version = null)
+public static Func<string, IReadOnlyDictionary<string, string?>?, Task<TResponse>> Create<TResponse>(IReadOnlyDictionary<string, string> customHeaders, Func<string, IReadOnlyDictionary<string, string>, Task<TResponse>> fetch, string? runtimeEnvironmentUserAgent = null, string? version = null)
 ```
 
 
@@ -54,7 +54,7 @@ Wraps `fetch` so every call sends the init headers (lower-cased), then
 | --- | --- | --- |
 | `customHeaders` | [IReadOnlyDictionary&lt;string, string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2) | The headers to inject. They win over the init headers. |
 | `fetch` | [Func&lt;string, IReadOnlyDictionary&lt;string, string&gt;, Task&lt;TResponse&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-3) | The wrapped fetch. It receives the URL and the merged headers. |
-| `runtimeEnvironmentUserAgent` | [string](https://learn.microsoft.com/dotnet/api/system.string) | The runtime segment of the user agent. Defaults to `runtime/dotnet`. Maps to `getRuntimeEnvironmentUserAgent()`. |
+| `runtimeEnvironmentUserAgent` | [string](https://learn.microsoft.com/dotnet/api/system.string) | The runtime segment of the user agent. A null value means `dotnet/{version}`. Maps to `getRuntimeEnvironmentUserAgent()`. |
 | `version` | [string](https://learn.microsoft.com/dotnet/api/system.string) | The SDK version in the user agent. Defaults to the SDK version. Maps to `VERSION`. |
 
 **Returns:** [Func&lt;string, IReadOnlyDictionary&lt;string, string&gt;, Task&lt;TResponse&gt;&gt;](https://learn.microsoft.com/dotnet/api/system.func-3)

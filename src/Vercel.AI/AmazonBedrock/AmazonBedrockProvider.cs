@@ -184,9 +184,7 @@ public sealed class AmazonBedrockProvider : ProviderBase
             }
         }
 
-        merged["user-agent"] = merged.TryGetValue("user-agent", out var existing)
-            ? existing + " " + AmazonBedrockFetch.UserAgent
-            : AmazonBedrockFetch.UserAgent;
+        merged["user-agent"] = AmazonBedrockFetch.WithUserAgent(merged);
         foreach (var header in merged)
         {
             request.Headers.Remove(header.Key);
