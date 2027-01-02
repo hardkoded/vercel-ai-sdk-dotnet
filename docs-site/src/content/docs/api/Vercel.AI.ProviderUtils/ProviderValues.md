@@ -108,7 +108,7 @@ When both bounds are null the text is returned unchanged.
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderValues.cs#L432)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderValues.cs#L427)
 
 <a id="Vercel_AI_ProviderUtils_ProviderValues_FilterNullable_"></a>
 <a id="Vercel_AI_ProviderUtils_ProviderValues_FilterNullable__1___0___"></a>
@@ -150,9 +150,9 @@ public static string GetRuntimeEnvironmentUserAgent(ProviderValues.RuntimeProbe?
 ```
 
 
-Describes the runtime the way provider user-agent strings do.
-Window is checked first, then navigator, then Node, then the Edge runtime.
-Returns an empty string when the runtime is unknown, so callers can omit it.
+Describes the runtime the way provider user-agent strings do. Without a `probe` it describes this
+process, as `dotnet/{version}`. A probe is checked for a navigator, then Node, then the Edge runtime.
+Returns an empty string for a probe of an unknown runtime, so callers can omit it.
 
 **Parameters**
 
@@ -185,7 +185,7 @@ True when the probe reports a browser `window`. Maps to `isBrowserRuntime`.
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderValues.cs#L347)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderValues.cs#L342)
 
 <a id="Vercel_AI_ProviderUtils_ProviderValues_IsJsonSerializable_"></a>
 <a id="Vercel_AI_ProviderUtils_ProviderValues_IsJsonSerializable_System_Object_"></a>
@@ -304,7 +304,7 @@ Returns counts when every value is a non-negative safe integer and the parts add
 
 **Returns:** [ProviderValues.BatchRequestCounts](/api/Vercel.AI.ProviderUtils/ProviderValues.BatchRequestCounts/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderValues.cs#L399)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/ProviderUtils/ProviderValues.cs#L394)
 
 <a id="Vercel_AI_ProviderUtils_ProviderValues_NormalizeHeaders_"></a>
 <a id="Vercel_AI_ProviderUtils_ProviderValues_NormalizeHeaders_System_Collections_Generic_IEnumerable_System_Collections_Generic_KeyValuePair_System_String_System_String___"></a>

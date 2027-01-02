@@ -54,7 +54,7 @@ public static readonly string UserAgent
 ```
 
 
-User agent sent on every request. The runtime segment is dotnet.
+The user agent suffix of every request. The runtime user agent follows it.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
@@ -93,7 +93,7 @@ String bodies are left unchanged. Byte bodies are decoded as UTF-8. Other object
 
 **Returns:** [AmazonBedrockPreparedCall](/api/Vercel.AI.AmazonBedrock/AmazonBedrockPreparedCall/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockFetch.cs#L97)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockFetch.cs#L96)
 
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockFetch_PrepareApiKey_"></a>
 <a id="Vercel_AI_AmazonBedrock_AmazonBedrockFetch_PrepareApiKey_System_String_System_String_System_String_System_String_System_Collections_Generic_IReadOnlyDictionary_System_String_System_String__"></a>
@@ -121,4 +121,4 @@ The API key replaces any caller-supplied `Authorization`.
 
 **Returns:** [AmazonBedrockPreparedCall](/api/Vercel.AI.AmazonBedrock/AmazonBedrockPreparedCall/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockFetch.cs#L136)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/AmazonBedrock/AmazonBedrockFetch.cs#L135)

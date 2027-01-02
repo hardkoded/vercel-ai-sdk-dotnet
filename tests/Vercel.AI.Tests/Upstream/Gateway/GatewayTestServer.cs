@@ -47,10 +47,12 @@ internal sealed class GatewayTestServer : HttpMessageHandler
         };
     }
 
+    // Without user-agent, as requestHeaders of upstream's test server.
     public Dictionary<string, string> RequestHeaders(int call = 0)
     {
         return Calls[call]
-            .Headers.ToDictionary(h => h.Key.ToLowerInvariant(), h => string.Join(",", h.Value));
+            .Headers.Where(h => !h.Key.Equals("user-agent", StringComparison.OrdinalIgnoreCase))
+            .ToDictionary(h => h.Key.ToLowerInvariant(), h => string.Join(",", h.Value));
     }
 
     protected override Task<HttpResponseMessage> SendAsync(

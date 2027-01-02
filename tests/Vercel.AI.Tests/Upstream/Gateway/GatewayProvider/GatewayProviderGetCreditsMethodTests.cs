@@ -159,7 +159,10 @@ public sealed class GatewayProviderGetCreditsMethodTests
         Assert.Equal("0.0.1", headers["ai-gateway-protocol-version"]);
         Assert.Equal("api-key", headers["ai-gateway-auth-method"]);
         Assert.Equal("custom-value", headers["custom-header"]);
-        Assert.StartsWith("ai-sdk-gateway/", headers["user-agent"]);
+        Assert.StartsWith(
+            "ai-sdk-gateway/",
+            string.Join(" ", server.Calls[0].Headers.GetValues("user-agent"))
+        );
     }
 
     [Fact]

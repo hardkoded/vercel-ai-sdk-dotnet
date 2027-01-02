@@ -3,11 +3,23 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using Vercel.AI.AmazonBedrock;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Tests.Upstream.AmazonBedrock.AmazonBedrockSigv4Fetch;
 
-public sealed class CreateApiKeyFetchFunctionTests
+// Upstream mocks getRuntimeEnvironmentUserAgent. The collection does not run in parallel with others.
+[Collection("AnthropicParity")]
+public sealed class CreateApiKeyFetchFunctionTests : IDisposable
 {
+    private readonly Func<string> _runtime = ApiCall.GetRuntimeEnvironmentUserAgent;
+
+    public CreateApiKeyFetchFunctionTests() =>
+        ApiCall.GetRuntimeEnvironmentUserAgent = () => "testenv";
+
+    public void Dispose() => ApiCall.GetRuntimeEnvironmentUserAgent = _runtime;
+
+    private static string ExpectedUserAgent => AmazonBedrockFetch.UserAgent + " testenv";
+
     private const string Prefix =
         "packages/amazon-bedrock/src/amazon-bedrock-sigv4-fetch.test.ts::createApiKeyFetchFunction::";
     private const string Body = "{\"test\": \"data\"}";
@@ -31,7 +43,7 @@ public sealed class CreateApiKeyFetchFunctionTests
         Assert.Equal(Body, call.Body);
         Assert.Equal("application/json", call.Headers["content-type"]);
         Assert.Equal("Bearer test-api-key-123", call.Headers["authorization"]);
-        Assert.Equal(AmazonBedrockFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(ExpectedUserAgent, call.Headers["user-agent"]);
     }
 
     [Fact]
@@ -56,7 +68,7 @@ public sealed class CreateApiKeyFetchFunctionTests
         Assert.Equal("custom-value", call.Headers["custom-header"]);
         Assert.Equal("req-123", call.Headers["x-request-id"]);
         Assert.Equal("Bearer test-api-key-456", call.Headers["authorization"]);
-        Assert.Equal(AmazonBedrockFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(ExpectedUserAgent, call.Headers["user-agent"]);
     }
 
     [Fact]
@@ -76,7 +88,7 @@ public sealed class CreateApiKeyFetchFunctionTests
         Assert.Equal("application/json", call.Headers["content-type"]);
         Assert.Equal("value", call.Headers["x-custom"]);
         Assert.Equal("Bearer test-api-key-789", call.Headers["authorization"]);
-        Assert.Equal(AmazonBedrockFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(ExpectedUserAgent, call.Headers["user-agent"]);
     }
 
     [Fact]
@@ -96,7 +108,7 @@ public sealed class CreateApiKeyFetchFunctionTests
         Assert.Equal("application/json", call.Headers["content-type"]);
         Assert.Equal("array-value", call.Headers["x-array-header"]);
         Assert.Equal("Bearer test-api-key-array", call.Headers["authorization"]);
-        Assert.Equal(AmazonBedrockFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(ExpectedUserAgent, call.Headers["user-agent"]);
     }
 
     [Fact]
@@ -114,7 +126,7 @@ public sealed class CreateApiKeyFetchFunctionTests
         Assert.Equal("GET", call.Method);
         Assert.Equal("application/json", call.Headers["accept"]);
         Assert.Equal("Bearer test-api-key-get", call.Headers["authorization"]);
-        Assert.Equal(AmazonBedrockFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(ExpectedUserAgent, call.Headers["user-agent"]);
     }
 
     [Fact]
@@ -135,7 +147,7 @@ public sealed class CreateApiKeyFetchFunctionTests
         Assert.Equal(Body, call.Body);
         Assert.Equal(new[] { "user-agent", "authorization" }, call.Headers.Keys);
         Assert.Equal("Bearer test-api-key-no-headers", call.Headers["authorization"]);
-        Assert.Equal(AmazonBedrockFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(ExpectedUserAgent, call.Headers["user-agent"]);
     }
 
     [Fact]
@@ -155,7 +167,7 @@ public sealed class CreateApiKeyFetchFunctionTests
         Assert.Equal(string.Empty, call.Method);
         Assert.Null(call.Body);
         Assert.Equal("Bearer test-api-key-undefined", call.Headers["authorization"]);
-        Assert.Equal(AmazonBedrockFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(ExpectedUserAgent, call.Headers["user-agent"]);
         Assert.False(call.Signed);
     }
 
@@ -176,7 +188,7 @@ public sealed class CreateApiKeyFetchFunctionTests
         );
         Assert.Equal("application/json", call.Headers["content-type"]);
         Assert.Equal("Bearer test-api-key-override", call.Headers["authorization"]);
-        Assert.Equal(AmazonBedrockFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(ExpectedUserAgent, call.Headers["user-agent"]);
     }
 
     [Fact]
@@ -192,7 +204,7 @@ public sealed class CreateApiKeyFetchFunctionTests
         Assert.Equal("POST", call.Method);
         Assert.Equal(Body, call.Body);
         Assert.Equal("Bearer test-api-key-default", call.Headers["authorization"]);
-        Assert.Equal(AmazonBedrockFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(ExpectedUserAgent, call.Headers["user-agent"]);
     }
 
     [Fact]
@@ -213,7 +225,7 @@ public sealed class CreateApiKeyFetchFunctionTests
         Assert.Equal(1, patched);
         Assert.Equal(Body, call.Body);
         Assert.Equal("Bearer test-api-key-lazy", call.Headers["authorization"]);
-        Assert.Equal(AmazonBedrockFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(ExpectedUserAgent, call.Headers["user-agent"]);
     }
 
     [Fact]
@@ -231,7 +243,7 @@ public sealed class CreateApiKeyFetchFunctionTests
             null
         );
         Assert.Equal("Bearer ", call.Headers["authorization"]);
-        Assert.Equal(AmazonBedrockFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(ExpectedUserAgent, call.Headers["user-agent"]);
         Assert.Equal(Body, call.Body);
     }
 
@@ -255,7 +267,7 @@ public sealed class CreateApiKeyFetchFunctionTests
         Assert.Equal(body, call.Body);
         Assert.Equal("application/json", call.Headers["content-type"]);
         Assert.Equal("Bearer test-api-key-preserve", call.Headers["authorization"]);
-        Assert.Equal(AmazonBedrockFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(ExpectedUserAgent, call.Headers["user-agent"]);
     }
 
     private static Dictionary<string, string?> Headers(params (string Name, string Value)[] pairs)

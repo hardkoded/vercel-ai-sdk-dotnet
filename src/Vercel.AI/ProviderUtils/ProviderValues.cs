@@ -309,35 +309,30 @@ public static class ProviderValues
     }
 
     /// <summary>
-    /// Describes the runtime the way provider user-agent strings do.
-    /// Window is checked first, then navigator, then Node, then the Edge runtime.
-    /// Returns an empty string when the runtime is unknown, so callers can omit it.
+    /// Describes the runtime the way provider user-agent strings do. Without a <paramref name="probe"/> it describes this
+    /// process, as <c>dotnet/{version}</c>. A probe is checked for a navigator, then Node, then the Edge runtime.
+    /// Returns an empty string for a probe of an unknown runtime, so callers can omit it.
     /// </summary>
     public static string GetRuntimeEnvironmentUserAgent(RuntimeProbe? probe = null)
     {
         if (probe is null)
         {
-            return string.Empty;
-        }
-
-        if (probe.Window)
-        {
-            return "runtime/browser";
+            return "dotnet/" + Environment.Version;
         }
 
         if (!string.IsNullOrEmpty(probe.NavigatorUserAgent))
         {
-            return "runtime/" + probe.NavigatorUserAgent!.ToLowerInvariant();
+            return probe.NavigatorUserAgent!.ToLowerInvariant();
         }
 
         if (!string.IsNullOrEmpty(probe.NodeVersion))
         {
-            return "runtime/node.js/" + (probe.ProcessVersion ?? string.Empty);
+            return "node.js/" + (probe.ProcessVersion ?? string.Empty);
         }
 
         if (probe.EdgeRuntime)
         {
-            return "runtime/vercel-edge";
+            return "vercel-edge";
         }
 
         return string.Empty;
@@ -361,7 +356,7 @@ public static class ProviderValues
         /// <summary>Node version marker. Any non-empty value selects the Node branch.</summary>
         public string? NodeVersion { get; set; }
 
-        /// <summary><c>process.version</c> text appended after <c>runtime/node.js/</c>.</summary>
+        /// <summary><c>process.version</c> text appended after <c>node.js/</c>.</summary>
         public string? ProcessVersion { get; set; }
 
         /// <summary>True for the Vercel Edge runtime.</summary>

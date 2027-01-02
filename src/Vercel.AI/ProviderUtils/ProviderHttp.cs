@@ -428,7 +428,7 @@ public sealed class ProviderHttp
                 method,
                 uri,
                 content,
-                headers,
+                ApiCall.WithUserAgent(headers)!,
                 cancellationToken,
                 rebuild,
                 maxRetries
@@ -477,7 +477,13 @@ public sealed class ProviderHttp
         CancellationToken cancellationToken
     )
     {
-        var response = await SendRawAsync(method, uri, null, headers, cancellationToken)
+        var response = await SendRawAsync(
+                method,
+                uri,
+                null,
+                ApiCall.WithUserAgent(headers)!,
+                cancellationToken
+            )
             .ConfigureAwait(false);
         try
         {
@@ -1033,7 +1039,7 @@ public sealed class ProviderHttp
                 method,
                 uri,
                 jsonBody is null && method == HttpMethod.Get ? null : Content(),
-                headers,
+                ApiCall.WithUserAgent(headers)!,
                 cancellationToken,
                 Content
             )

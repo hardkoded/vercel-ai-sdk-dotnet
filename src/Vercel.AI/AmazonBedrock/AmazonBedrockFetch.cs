@@ -86,9 +86,8 @@ public static class AmazonBedrockFetch
     /// <summary>SigV4 service name used when none is given.</summary>
     public const string DefaultService = "bedrock";
 
-    /// <summary>User agent sent on every request. The runtime segment is dotnet.</summary>
-    public static readonly string UserAgent =
-        "ai-sdk-amazon-bedrock/" + AiSdkVersion.Version + " runtime/dotnet";
+    /// <summary>The user agent suffix of every request. The runtime user agent follows it.</summary>
+    public static readonly string UserAgent = "ai-sdk-amazon-bedrock/" + AiSdkVersion.Version;
 
     /// <summary>
     /// Prepares a call. Non-POST requests and POST requests without a body are not signed.
@@ -149,10 +148,13 @@ public static class AmazonBedrockFetch
     }
 
     // Appends the SDK user agent to a caller-supplied one.
-    private static string WithUserAgent(Dictionary<string, string> headers) =>
-        headers.TryGetValue("user-agent", out var existing)
-            ? existing + " " + UserAgent
-            : UserAgent;
+    // UserAgent, then the runtime, after a configured user-agent.
+    internal static string WithUserAgent(Dictionary<string, string> headers) =>
+        ProviderValues.WithUserAgentSuffix(
+            headers.Select(pair => new KeyValuePair<string, string?>(pair.Key, pair.Value)),
+            UserAgent,
+            ApiCall.GetRuntimeEnvironmentUserAgent()
+        )["user-agent"];
 
     private static Dictionary<string, string> Merge(
         IReadOnlyDictionary<string, string?>? headers,

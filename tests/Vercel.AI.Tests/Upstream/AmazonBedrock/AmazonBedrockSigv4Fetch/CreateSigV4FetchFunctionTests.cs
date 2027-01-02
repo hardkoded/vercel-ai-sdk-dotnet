@@ -6,11 +6,23 @@ using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Vercel.AI.AmazonBedrock;
+using Vercel.AI.ProviderUtils;
 
 namespace Vercel.AI.Tests.Upstream.AmazonBedrock.AmazonBedrockSigv4Fetch;
 
-public sealed class CreateSigV4FetchFunctionTests
+// Upstream mocks getRuntimeEnvironmentUserAgent. The collection does not run in parallel with others.
+[Collection("AnthropicParity")]
+public sealed class CreateSigV4FetchFunctionTests : IDisposable
 {
+    private readonly Func<string> _runtime = ApiCall.GetRuntimeEnvironmentUserAgent;
+
+    public CreateSigV4FetchFunctionTests() =>
+        ApiCall.GetRuntimeEnvironmentUserAgent = () => "testenv";
+
+    public void Dispose() => ApiCall.GetRuntimeEnvironmentUserAgent = _runtime;
+
+    private static string ExpectedUserAgent => AmazonBedrockFetch.UserAgent + " testenv";
+
     private const string Prefix =
         "packages/amazon-bedrock/src/amazon-bedrock-sigv4-fetch.test.ts::createSigV4FetchFunction::";
     private const string Body = "{\"test\": \"data\"}";
@@ -45,7 +57,7 @@ public sealed class CreateSigV4FetchFunctionTests
         Assert.Equal("GET", call.Method);
         Assert.Equal("http://example.com", call.Url);
         Assert.Equal(new[] { "user-agent" }, call.Headers.Keys);
-        Assert.Equal(AmazonBedrockFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(ExpectedUserAgent, call.Headers["user-agent"]);
     }
 
     [Fact]
@@ -68,7 +80,7 @@ public sealed class CreateSigV4FetchFunctionTests
         Assert.False(call.Signed);
         Assert.Equal("POST", call.Method);
         Assert.Equal(new[] { "user-agent" }, call.Headers.Keys);
-        Assert.Equal(AmazonBedrockFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(ExpectedUserAgent, call.Headers["user-agent"]);
     }
 
     [Fact]
@@ -111,7 +123,7 @@ public sealed class CreateSigV4FetchFunctionTests
             call.Headers["authorization"]
         );
         Assert.Equal("test-session-token", call.Headers["x-amz-security-token"]);
-        Assert.Equal(AmazonBedrockFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(ExpectedUserAgent, call.Headers["user-agent"]);
         Assert.Equal(Body, call.Body);
         Assert.True(call.Signed);
     }
@@ -181,7 +193,7 @@ public sealed class CreateSigV4FetchFunctionTests
             "AWS4-HMAC-SHA256 Credential=test-access-key/20240315/us-west-2/bedrock/aws4_request",
             call.Headers["authorization"]
         );
-        Assert.Equal(AmazonBedrockFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(ExpectedUserAgent, call.Headers["user-agent"]);
         Assert.True(call.Signed);
     }
 
@@ -314,7 +326,7 @@ public sealed class CreateSigV4FetchFunctionTests
         Assert.Equal("GET", call.Method);
         Assert.False(call.Signed);
         Assert.Equal(new[] { "user-agent" }, call.Headers.Keys);
-        Assert.Equal(AmazonBedrockFetch.UserAgent, call.Headers["user-agent"]);
+        Assert.Equal(ExpectedUserAgent, call.Headers["user-agent"]);
     }
 
     [Fact]

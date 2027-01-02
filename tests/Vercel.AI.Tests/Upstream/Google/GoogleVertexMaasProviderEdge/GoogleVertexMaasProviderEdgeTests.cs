@@ -126,7 +126,8 @@ public sealed class GoogleVertexMaasProviderEdgeTests
             .DoGenerateAsync(call, CancellationToken.None)
             .ConfigureAwait(false);
 
-        Assert.Equal("test-agent", handler.RequestHeaders["User-Agent"]);
+        // Upstream calls the provider's fetch. Here the request goes through the model, which appends its suffixes.
+        Assert.StartsWith("test-agent", handler.RequestHeaders["User-Agent"]);
         Assert.Equal("test-id", handler.RequestHeaders["X-Request-ID"]);
         Assert.Equal("Bearer mock-auth-token", handler.RequestHeaders["Authorization"]);
     }
