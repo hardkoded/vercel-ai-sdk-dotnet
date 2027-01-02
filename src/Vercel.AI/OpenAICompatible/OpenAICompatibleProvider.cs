@@ -1215,7 +1215,7 @@ public sealed class OpenAICompatibleImageModel : IImageModel, IImageCallOptionsM
             );
         }
 
-        return new MultipartFile(OpenAICompatibleImages.FileContent(file), file.FileName ?? "blob");
+        return new MultipartFile(OpenAICompatibleImages.FileContent(file));
     }
 
     // Maps to the `refine` of `openaiCompatibleImageResponseSchema`.

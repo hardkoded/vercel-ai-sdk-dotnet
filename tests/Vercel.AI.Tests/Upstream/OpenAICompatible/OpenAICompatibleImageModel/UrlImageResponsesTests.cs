@@ -296,7 +296,7 @@ public sealed class UrlImageResponsesTests
         };
         if (endpoint == "edits")
         {
-            call.Files = new[] { ImageModelFile.FromFile(ImageBytes, "image/png", "image.png") };
+            call.Files = new[] { ImageModelFile.FromFile(ImageBytes, "image/png") };
         }
 
         return (model, fetch, call);

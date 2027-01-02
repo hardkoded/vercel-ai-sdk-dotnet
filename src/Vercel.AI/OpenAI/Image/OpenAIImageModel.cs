@@ -56,11 +56,10 @@ public sealed class OpenAIImageCall
 public sealed class OpenAIImageFile
 {
     /// <summary>Creates an inline image file.</summary>
-    public OpenAIImageFile(byte[] data, string mediaType, string? fileName)
+    public OpenAIImageFile(byte[] data, string mediaType)
     {
         Data = data ?? throw new ArgumentNullException(nameof(data));
         MediaType = mediaType;
-        FileName = fileName;
     }
 
     private OpenAIImageFile(string url)
@@ -83,12 +82,6 @@ public sealed class OpenAIImageFile
 
     /// <summary>IANA media type.</summary>
     public string MediaType { get; }
-
-    /// <summary>
-    /// File name given by the caller. It is not sent: upstream passes blobs, so the multipart part is named
-    /// <c>blob</c>.
-    /// </summary>
-    public string? FileName { get; }
 }
 
 /// <summary>Image generation result, including usage and warnings.</summary>
@@ -493,8 +486,7 @@ public sealed class OpenAIImageModel : IImageModel, IImageCallOptionsModel
 
         return new OpenAIImageFile(
             file.Data ?? throw new AiSdkException("OpenAI image edits need image data."),
-            file.MediaType ?? "image/png",
-            file.FileName
+            file.MediaType ?? "image/png"
         );
     }
 

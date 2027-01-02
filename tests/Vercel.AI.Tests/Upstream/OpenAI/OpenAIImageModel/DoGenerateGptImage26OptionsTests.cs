@@ -75,8 +75,7 @@ public sealed class DoGenerateGptImage26OptionsTests
     private static string SvgBase64(string svg) =>
         Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(svg));
 
-    private static OpenAIImageFile PngFile() =>
-        new(new byte[] { 137, 80, 78, 71 }, "image/png", "image.png");
+    private static OpenAIImageFile PngFile() => new(new byte[] { 137, 80, 78, 71 }, "image/png");
 
     [Fact]
     [UpstreamTest(
@@ -371,11 +370,7 @@ public sealed class DoGenerateGptImage26OptionsTests
                 {
                     Files = new[]
                     {
-                        new OpenAIImageFile(
-                            new byte[] { 137, 80, 78, 71 },
-                            "image/png",
-                            "image.png"
-                        ),
+                        new OpenAIImageFile(new byte[] { 137, 80, 78, 71 }, "image/png"),
                     },
                     Size = "1024x1024",
                     ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
@@ -404,10 +399,7 @@ public sealed class DoGenerateGptImage26OptionsTests
         await model.GenerateAsync(
             new OpenAIImageCall("edit")
             {
-                Files = new[]
-                {
-                    new OpenAIImageFile(new byte[] { 137, 80, 78, 71 }, "image/png", "image.png"),
-                },
+                Files = new[] { new OpenAIImageFile(new byte[] { 137, 80, 78, 71 }, "image/png") },
                 Size = "1024x1024",
                 ProviderOptions = Vercel.AI.Operations.OperationJson.ToDictionary(
                     OpenAITestSupport.Json(
@@ -443,7 +435,7 @@ public sealed class DoGenerateGptImage26OptionsTests
     public async Task Should_throw_when_markup_and_mask_are_both_provided()
     {
         var capture = new OpenAICapture();
-        var file = new OpenAIImageFile(new byte[] { 137, 80, 78, 71 }, "image/png", "image.png");
+        var file = new OpenAIImageFile(new byte[] { 137, 80, 78, 71 }, "image/png");
         var model = new Vercel.AI.OpenAI.OpenAIImageModel(
             OpenAITestSupport.Provider(capture),
             "gpt-image-2.6-flare"
