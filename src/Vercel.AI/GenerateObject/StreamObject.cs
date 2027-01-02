@@ -1373,20 +1373,17 @@ internal static class StreamObject
                         ResponseWithHeaders(),
                         providerMetadata
                     );
-                    if (options.OnFinish != null)
-                    {
-                        await Generation
-                            .NotifyAsync(
-                                () => options.OnFinish(endEvent, _cancellationToken),
-                                _cancellationToken
-                            )
-                            .ConfigureAwait(false);
-                    }
-
-                    if (_telemetryDispatcher.OnEnd is { } telemetryOnEnd)
-                    {
-                        await telemetryOnEnd(endEvent, _cancellationToken).ConfigureAwait(false);
-                    }
+                    var onFinish = options.OnFinish;
+                    var telemetryOnEnd = _telemetryDispatcher.OnEnd;
+                    await Generation
+                        .NotifyAsync(
+                            _cancellationToken,
+                            onFinish == null ? null : () => onFinish(endEvent, _cancellationToken),
+                            telemetryOnEnd == null
+                                ? null
+                                : () => telemetryOnEnd(endEvent, _cancellationToken)
+                        )
+                        .ConfigureAwait(false);
                 }
             }
             catch (Exception flushError) when (!_cancellationToken.IsCancellationRequested)

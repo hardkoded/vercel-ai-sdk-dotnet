@@ -427,19 +427,17 @@ public sealed class AiClient : IAiClient
                 model.ModelId,
                 result
             );
-            if (options.OnFinish != null)
-            {
-                await NotifyCallbackAsync(
-                        () => options.OnFinish(endEvent, cancellationToken),
-                        cancellationToken
-                    )
-                    .ConfigureAwait(false);
-            }
-
-            if (telemetryDispatcher.OnEnd is { } telemetryOnEnd)
-            {
-                await telemetryOnEnd(endEvent, cancellationToken).ConfigureAwait(false);
-            }
+            var onFinish = options.OnFinish;
+            var telemetryOnEnd = telemetryDispatcher.OnEnd;
+            await Generation
+                .NotifyAsync(
+                    cancellationToken,
+                    onFinish == null ? null : () => onFinish(endEvent, cancellationToken),
+                    telemetryOnEnd == null
+                        ? null
+                        : () => telemetryOnEnd(endEvent, cancellationToken)
+                )
+                .ConfigureAwait(false);
 
             return result;
         }

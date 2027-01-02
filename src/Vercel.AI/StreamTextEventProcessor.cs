@@ -715,32 +715,24 @@ internal sealed class StreamTextEventProcessor
 
         _stepsSource.TrySetResult(result.Steps);
         var onEnd = _options.OnEnd;
-        if (onEnd != null)
-        {
-            try
-            {
-                var endEvent = CreateEndEvent(
-                    result,
-                    _options.Output == null ? null : parsedOutput
-                );
-                await onEnd(endEvent, cancellationToken).ConfigureAwait(false);
-            }
-            catch (Exception) when (!cancellationToken.IsCancellationRequested)
-            {
-                // Errors in callbacks do not break the generation flow (upstream notify).
-            }
-        }
-
-        if (
-            GenerateTextRestrictedTelemetryDispatcher
-                .CreateRestrictedTelemetryDispatcher(_options)
-                .OnEnd is
-            { } telemetryOnEnd
-        )
-        {
-            await telemetryOnEnd(CreateEndEvent(result, null), cancellationToken)
-                .ConfigureAwait(false);
-        }
+        var telemetryOnEnd = GenerateTextRestrictedTelemetryDispatcher
+            .CreateRestrictedTelemetryDispatcher(_options)
+            .OnEnd;
+        await Generation
+            .NotifyAsync(
+                cancellationToken,
+                onEnd == null
+                    ? null
+                    : () =>
+                        onEnd(
+                            CreateEndEvent(result, _options.Output == null ? null : parsedOutput),
+                            cancellationToken
+                        ),
+                telemetryOnEnd == null
+                    ? null
+                    : () => telemetryOnEnd(CreateEndEvent(result, null), cancellationToken)
+            )
+            .ConfigureAwait(false);
 
         target.Complete();
     }
