@@ -132,23 +132,53 @@ internal sealed class AsyncToolExecution
         }
     }
 
-    internal async Task StartAsync(Task<(ExecutedTool Output, double ToolExecutionMs)?> execution)
+    // `run` is the slot of the call, or a direct call without a limit. The call settles inside it, before the slot goes
+    // to the next call: .NET can resume that call on another thread and finish it first.
+    internal async Task StartAsync(
+        Func<Task<(ExecutedTool Output, double ToolExecutionMs)?>> execute,
+        Func<
+            Func<Task<(ExecutedTool Output, double ToolExecutionMs)?>>,
+            Task<(ExecutedTool Output, double ToolExecutionMs)?>
+        > run
+    )
     {
         lock (_gate)
         {
             _pending++;
         }
 
-        try
+        var settled = false;
+
+        // The result and the count change together, as in upstream's single thread.
+        void Settle((ExecutedTool Output, double ToolExecutionMs)? result)
         {
-            var result = await execution.ConfigureAwait(false);
-            if (result != null)
+            lock (_gate)
             {
-                lock (_gate)
+                if (settled)
+                {
+                    return;
+                }
+
+                settled = true;
+                if (result != null)
                 {
                     _ready.Add(result.Value);
                 }
+
+                _pending--;
+                _wake?.TrySetResult(true);
             }
+        }
+
+        try
+        {
+            await run(async () =>
+                {
+                    var result = await execute().ConfigureAwait(false);
+                    Settle(result);
+                    return result;
+                })
+                .ConfigureAwait(false);
         }
         catch (Exception error)
         {
@@ -157,11 +187,7 @@ internal sealed class AsyncToolExecution
         }
         finally
         {
-            lock (_gate)
-            {
-                _pending--;
-                _wake?.TrySetResult(true);
-            }
+            Settle(null);
         }
     }
 
