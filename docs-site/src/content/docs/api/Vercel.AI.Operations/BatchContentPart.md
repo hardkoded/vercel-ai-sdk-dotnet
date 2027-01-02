@@ -23,7 +23,7 @@ One content part inside a batch text result.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L360)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L359)
 
 ## Constructors
 
@@ -46,7 +46,7 @@ Creates a part.
 | --- | --- | --- |
 | `type` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L363)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L362)
 
 ## Properties
 
@@ -66,7 +66,7 @@ part of the same result.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L381)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L380)
 
 <a id="Vercel_AI_Operations_BatchContentPart_Citations_"></a>
 <a id="Vercel_AI_Operations_BatchContentPart_Citations"></a>
@@ -83,7 +83,7 @@ Citations of a text part.
 
 **Value:** [IReadOnlyList&lt;Citation&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L411)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L410)
 
 <a id="Vercel_AI_Operations_BatchContentPart_Dynamic_"></a>
 <a id="Vercel_AI_Operations_BatchContentPart_Dynamic"></a>
@@ -100,7 +100,7 @@ True for a dynamic tool.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L393)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L392)
 
 <a id="Vercel_AI_Operations_BatchContentPart_FileBytes_"></a>
 <a id="Vercel_AI_Operations_BatchContentPart_FileBytes"></a>
@@ -117,7 +117,7 @@ Downloaded file bytes.
 
 **Value:** [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L405)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L404)
 
 <a id="Vercel_AI_Operations_BatchContentPart_FileUrl_"></a>
 <a id="Vercel_AI_Operations_BatchContentPart_FileUrl"></a>
@@ -134,7 +134,7 @@ File URL before download.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L408)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L407)
 
 <a id="Vercel_AI_Operations_BatchContentPart_Filename_"></a>
 <a id="Vercel_AI_Operations_BatchContentPart_Filename"></a>
@@ -151,7 +151,7 @@ File name of a `document` source.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L426)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L425)
 
 <a id="Vercel_AI_Operations_BatchContentPart_IsError_"></a>
 <a id="Vercel_AI_Operations_BatchContentPart_IsError"></a>
@@ -168,7 +168,7 @@ True when a tool result is an error.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L396)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L395)
 
 <a id="Vercel_AI_Operations_BatchContentPart_Kind_"></a>
 <a id="Vercel_AI_Operations_BatchContentPart_Kind"></a>
@@ -185,7 +185,7 @@ Kind of a `custom` part, such as `anthropic.fallback`.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L429)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L428)
 
 <a id="Vercel_AI_Operations_BatchContentPart_MediaType_"></a>
 <a id="Vercel_AI_Operations_BatchContentPart_MediaType"></a>
@@ -202,7 +202,7 @@ File media type.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L402)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L401)
 
 <a id="Vercel_AI_Operations_BatchContentPart_Output_"></a>
 <a id="Vercel_AI_Operations_BatchContentPart_Output"></a>
@@ -219,7 +219,7 @@ Tool output.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L387)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L386)
 
 <a id="Vercel_AI_Operations_BatchContentPart_ProviderExecuted_"></a>
 <a id="Vercel_AI_Operations_BatchContentPart_ProviderExecuted"></a>
@@ -236,7 +236,7 @@ True when the provider executed the tool.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L390)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L389)
 
 <a id="Vercel_AI_Operations_BatchContentPart_ProviderMetadata_"></a>
 <a id="Vercel_AI_Operations_BatchContentPart_ProviderMetadata"></a>
@@ -253,7 +253,7 @@ Provider metadata.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L399)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L398)
 
 <a id="Vercel_AI_Operations_BatchContentPart_SourceId_"></a>
 <a id="Vercel_AI_Operations_BatchContentPart_SourceId"></a>
@@ -270,7 +270,7 @@ Source id of a `source` part.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L414)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L413)
 
 <a id="Vercel_AI_Operations_BatchContentPart_SourceType_"></a>
 <a id="Vercel_AI_Operations_BatchContentPart_SourceType"></a>
@@ -287,7 +287,7 @@ public string? SourceType { get; set; }
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L417)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L416)
 
 <a id="Vercel_AI_Operations_BatchContentPart_Text_"></a>
 <a id="Vercel_AI_Operations_BatchContentPart_Text"></a>
@@ -304,7 +304,7 @@ Text, or the input of a `tool-call` part as JSON text.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L372)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L371)
 
 <a id="Vercel_AI_Operations_BatchContentPart_Title_"></a>
 <a id="Vercel_AI_Operations_BatchContentPart_Title"></a>
@@ -321,7 +321,7 @@ Title of a `source` part.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L423)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L422)
 
 <a id="Vercel_AI_Operations_BatchContentPart_ToolCallId_"></a>
 <a id="Vercel_AI_Operations_BatchContentPart_ToolCallId"></a>
@@ -338,7 +338,7 @@ Tool call id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L375)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L374)
 
 <a id="Vercel_AI_Operations_BatchContentPart_ToolName_"></a>
 <a id="Vercel_AI_Operations_BatchContentPart_ToolName"></a>
@@ -355,7 +355,7 @@ Tool name.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L384)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L383)
 
 <a id="Vercel_AI_Operations_BatchContentPart_Type_"></a>
 <a id="Vercel_AI_Operations_BatchContentPart_Type"></a>
@@ -372,7 +372,7 @@ Part type.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L369)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L368)
 
 <a id="Vercel_AI_Operations_BatchContentPart_Url_"></a>
 <a id="Vercel_AI_Operations_BatchContentPart_Url"></a>
@@ -389,4 +389,4 @@ URL of a `url` source.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L420)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L419)

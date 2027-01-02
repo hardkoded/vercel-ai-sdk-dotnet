@@ -225,8 +225,7 @@ public sealed class NormalizedBatchRequest
 
         return ImageModelFile.FromBase64(
             StringOf(file, "base64") ?? StringOf(file, "data") ?? string.Empty,
-            StringOf(file, "mediaType") ?? "application/octet-stream",
-            StringOf(file, "fileName")
+            StringOf(file, "mediaType") ?? "application/octet-stream"
         );
     }
 }

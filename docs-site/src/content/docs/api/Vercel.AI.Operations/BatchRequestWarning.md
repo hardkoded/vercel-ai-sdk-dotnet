@@ -23,7 +23,7 @@ A warning tied to a request.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L721)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L720)
 
 ## Constructors
 
@@ -47,7 +47,7 @@ Creates a warning.
 | `requestId` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 | `warning` | [OperationWarning](/api/Vercel.AI.Operations/OperationWarning/) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L724)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L723)
 
 ## Properties
 
@@ -66,7 +66,7 @@ Request id.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L731)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L730)
 
 <a id="Vercel_AI_Operations_BatchRequestWarning_Warning_"></a>
 <a id="Vercel_AI_Operations_BatchRequestWarning_Warning"></a>
@@ -83,4 +83,4 @@ Warning.
 
 **Value:** [OperationWarning](/api/Vercel.AI.Operations/OperationWarning/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L734)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L733)

@@ -23,7 +23,7 @@ A provider image generation inside a batch item.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L474)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L473)
 
 ## Properties
 
@@ -42,7 +42,7 @@ Image payloads.
 
 **Value:** [IReadOnlyList&lt;object&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L477)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L476)
 
 <a id="Vercel_AI_Operations_BatchImageGeneration_MediaTypes_"></a>
 <a id="Vercel_AI_Operations_BatchImageGeneration_MediaTypes"></a>
@@ -59,7 +59,7 @@ Optional IANA media types corresponding positionally to [Images](#Vercel_AI_Oper
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L480)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L479)
 
 <a id="Vercel_AI_Operations_BatchImageGeneration_ProviderMetadata_"></a>
 <a id="Vercel_AI_Operations_BatchImageGeneration_ProviderMetadata"></a>
@@ -76,7 +76,7 @@ Provider metadata.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L489)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L488)
 
 <a id="Vercel_AI_Operations_BatchImageGeneration_Response_"></a>
 <a id="Vercel_AI_Operations_BatchImageGeneration_Response"></a>
@@ -93,7 +93,7 @@ Response.
 
 **Value:** [ProviderResponse](/api/Vercel.AI.Operations/ProviderResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L486)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L485)
 
 <a id="Vercel_AI_Operations_BatchImageGeneration_Usage_"></a>
 <a id="Vercel_AI_Operations_BatchImageGeneration_Usage"></a>
@@ -110,7 +110,7 @@ Usage.
 
 **Value:** [ImageModelUsage](/api/Vercel.AI.Provider/ImageModelUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L492)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L491)
 
 <a id="Vercel_AI_Operations_BatchImageGeneration_Warnings_"></a>
 <a id="Vercel_AI_Operations_BatchImageGeneration_Warnings"></a>
@@ -127,4 +127,4 @@ Warnings.
 
 **Value:** [IReadOnlyList&lt;OperationWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L483)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L482)

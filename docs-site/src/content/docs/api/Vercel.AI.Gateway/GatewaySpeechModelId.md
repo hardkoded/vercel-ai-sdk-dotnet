@@ -267,22 +267,6 @@ public const string FishAudioDrama3 = "fish-audio/drama-3"
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L54)
 
-<a id="Vercel_AI_Gateway_GatewaySpeechModelId_FishAudioS1"></a>
-
-### FishAudioS1
-
-
-```csharp
-public const string FishAudioS1 = "fish-audio/s1"
-```
-
-
-`fish-audio/s1`.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L57)
-
 <a id="Vercel_AI_Gateway_GatewaySpeechModelId_FishAudioS21Pro"></a>
 
 ### FishAudioS21Pro
@@ -297,7 +281,7 @@ public const string FishAudioS21Pro = "fish-audio/s2.1-pro"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L63)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L60)
 
 <a id="Vercel_AI_Gateway_GatewaySpeechModelId_FishAudioS2Pro"></a>
 
@@ -313,7 +297,7 @@ public const string FishAudioS2Pro = "fish-audio/s2-pro"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L60)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L57)
 
 <a id="Vercel_AI_Gateway_GatewaySpeechModelId_FishAudioS3Pro"></a>
 
@@ -329,7 +313,7 @@ public const string FishAudioS3Pro = "fish-audio/s3-pro"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L66)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L63)
 
 <a id="Vercel_AI_Gateway_GatewaySpeechModelId_FishAudioS3ProFree"></a>
 
@@ -345,7 +329,7 @@ public const string FishAudioS3ProFree = "fish-audio/s3-pro-free"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L69)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L66)
 
 <a id="Vercel_AI_Gateway_GatewaySpeechModelId_GoogleGemini38FlashLiteTts"></a>
 
@@ -361,7 +345,7 @@ public const string GoogleGemini38FlashLiteTts = "google/gemini-3.8-flash-lite-t
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L72)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L69)
 
 <a id="Vercel_AI_Gateway_GatewaySpeechModelId_GoogleGemini38FlashTts"></a>
 
@@ -377,7 +361,7 @@ public const string GoogleGemini38FlashTts = "google/gemini-3.8-flash-tts"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L75)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L72)
 
 <a id="Vercel_AI_Gateway_GatewaySpeechModelId_InworldInworldTts2"></a>
 
@@ -393,7 +377,7 @@ public const string InworldInworldTts2 = "inworld/inworld-tts-2"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L78)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L75)
 
 <a id="Vercel_AI_Gateway_GatewaySpeechModelId_InworldInworldTts2Flash"></a>
 
@@ -409,7 +393,7 @@ public const string InworldInworldTts2Flash = "inworld/inworld-tts-2-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L81)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L78)
 
 <a id="Vercel_AI_Gateway_GatewaySpeechModelId_MicrosoftMaiVoice2"></a>
 
@@ -425,7 +409,7 @@ public const string MicrosoftMaiVoice2 = "microsoft/mai-voice-2"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L84)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L81)
 
 <a id="Vercel_AI_Gateway_GatewaySpeechModelId_MicrosoftMaiVoice21"></a>
 
@@ -441,7 +425,7 @@ public const string MicrosoftMaiVoice21 = "microsoft/mai-voice-2.1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L90)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L87)
 
 <a id="Vercel_AI_Gateway_GatewaySpeechModelId_MicrosoftMaiVoice21Flash"></a>
 
@@ -457,7 +441,7 @@ public const string MicrosoftMaiVoice21Flash = "microsoft/mai-voice-2.1-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L93)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L90)
 
 <a id="Vercel_AI_Gateway_GatewaySpeechModelId_MicrosoftMaiVoice2Flash"></a>
 
@@ -473,7 +457,7 @@ public const string MicrosoftMaiVoice2Flash = "microsoft/mai-voice-2-flash"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L87)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L84)
 
 <a id="Vercel_AI_Gateway_GatewaySpeechModelId_MistralVoxtralMiniTts3"></a>
 
@@ -489,7 +473,7 @@ public const string MistralVoxtralMiniTts3 = "mistral/voxtral-mini-tts-3"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L96)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L93)
 
 <a id="Vercel_AI_Gateway_GatewaySpeechModelId_MistralVoxtralMiniTts31"></a>
 
@@ -505,7 +489,7 @@ public const string MistralVoxtralMiniTts31 = "mistral/voxtral-mini-tts-3.1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L99)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L96)
 
 <a id="Vercel_AI_Gateway_GatewaySpeechModelId_OpenaiTts1"></a>
 
@@ -521,7 +505,7 @@ public const string OpenaiTts1 = "openai/tts-1"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L102)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L99)
 
 <a id="Vercel_AI_Gateway_GatewaySpeechModelId_OpenaiTts1Hd"></a>
 
@@ -537,7 +521,7 @@ public const string OpenaiTts1Hd = "openai/tts-1-hd"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L105)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L102)
 
 <a id="Vercel_AI_Gateway_GatewaySpeechModelId_SpacexaiGrokTts"></a>
 
@@ -553,4 +537,4 @@ public const string SpacexaiGrokTts = "spacexai/grok-tts"
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L108)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Gateway/GatewaySpeechModelSettings.cs#L105)

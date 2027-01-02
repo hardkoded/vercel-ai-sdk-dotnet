@@ -368,10 +368,7 @@ public sealed class OpenAIMediaTests
         ).GenerateAsync(
             new OpenAIImageCall("edit")
             {
-                Files = new[]
-                {
-                    new OpenAIImageFile(new byte[] { 1, 2, 3 }, "image/png", "otter.png"),
-                },
+                Files = new[] { new OpenAIImageFile(new byte[] { 1, 2, 3 }, "image/png") },
             },
             CancellationToken.None
         );
@@ -609,11 +606,7 @@ public sealed class OpenAIMediaTests
                 Files = new[]
                 {
                     Png(),
-                    new OpenAIImageFile(
-                        new byte[] { 255, 216, 255, 224 },
-                        "image/jpeg",
-                        "image.jpg"
-                    ),
+                    new OpenAIImageFile(new byte[] { 255, 216, 255, 224 }, "image/jpeg"),
                 },
             },
             CancellationToken.None
@@ -1564,7 +1557,7 @@ public sealed class OpenAIMediaTests
 
     private static OpenAIImageFile Png()
     {
-        return new OpenAIImageFile(new byte[] { 137, 80, 78, 71 }, "image/png", "image.png");
+        return new OpenAIImageFile(new byte[] { 137, 80, 78, 71 }, "image/png");
     }
 
     private static async Task AssertNoResponseFormat(string modelId)

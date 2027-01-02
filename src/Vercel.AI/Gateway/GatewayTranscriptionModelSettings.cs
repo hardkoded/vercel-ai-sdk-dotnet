@@ -47,9 +47,6 @@ public static class GatewayTranscriptionModelId
     /// <summary><c>elevenlabs/scribe-v3-live</c>.</summary>
     public const string ElevenlabsScribeV3Live = "elevenlabs/scribe-v3-live";
 
-    /// <summary><c>fish-audio/transcribe-1</c>.</summary>
-    public const string FishAudioTranscribe1 = "fish-audio/transcribe-1";
-
     /// <summary><c>fish-audio/transcribe-2-pro</c>.</summary>
     public const string FishAudioTranscribe2Pro = "fish-audio/transcribe-2-pro";
 

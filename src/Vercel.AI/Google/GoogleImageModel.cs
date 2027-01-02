@@ -129,12 +129,12 @@ public sealed class GoogleImageModel : IImageModel
                     file.Type == "url"
                         ? new FileContentPart("image/*", new Uri(file.Url!).ToString(), null, null)
                     : file.Base64 != null
-                        ? FileContentPart.FromBase64(file.MediaType!, file.Base64, file.FileName)
+                        ? FileContentPart.FromBase64(file.MediaType!, file.Base64, null)
                     : new FileContentPart(
                         file.MediaType!,
                         null,
                         file.Data ?? Array.Empty<byte>(),
-                        file.FileName
+                        null
                     )
                 );
             }

@@ -29,4 +29,4 @@ callers that type. The runtime check of [StartBatchAsync(StartBatchOptions, Canc
 | --- | --- |
 | `TModelIds` | Model IDs accepted for each modality. |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L937)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/Batch.cs#L936)

@@ -28,13 +28,13 @@ An image file sent to the edits endpoint.
 ## Constructors
 
 <a id="Vercel_AI_OpenAI_OpenAIImageFile__ctor_"></a>
-<a id="Vercel_AI_OpenAI_OpenAIImageFile__ctor_System_Byte___System_String_System_String_"></a>
+<a id="Vercel_AI_OpenAI_OpenAIImageFile__ctor_System_Byte___System_String_"></a>
 
-### OpenAIImageFile(byte[], string, string?)
+### OpenAIImageFile(byte[], string)
 
 
 ```csharp
-public OpenAIImageFile(byte[] data, string mediaType, string? fileName)
+public OpenAIImageFile(byte[] data, string mediaType)
 ```
 
 
@@ -46,7 +46,6 @@ Creates an inline image file.
 | --- | --- | --- |
 | `data` | [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte) |  |
 | `mediaType` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
-| `fileName` | [string](https://learn.microsoft.com/dotnet/api/system.string) |  |
 
 [View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModel.cs#L59)
 
@@ -67,25 +66,7 @@ Image bytes. Null for a file created with [FromUrl(string)](#Vercel_AI_OpenAI_Op
 
 **Value:** [byte\[\]](https://learn.microsoft.com/dotnet/api/system.byte)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModel.cs#L79)
-
-<a id="Vercel_AI_OpenAI_OpenAIImageFile_FileName_"></a>
-<a id="Vercel_AI_OpenAI_OpenAIImageFile_FileName"></a>
-
-### FileName
-
-
-```csharp
-public string? FileName { get; }
-```
-
-
-File name given by the caller. It is not sent: upstream passes blobs, so the multipart part is named
-`blob`.
-
-**Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
-
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModel.cs#L91)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModel.cs#L78)
 
 <a id="Vercel_AI_OpenAI_OpenAIImageFile_MediaType_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIImageFile_MediaType"></a>
@@ -102,7 +83,7 @@ IANA media type.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModel.cs#L85)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModel.cs#L84)
 
 <a id="Vercel_AI_OpenAI_OpenAIImageFile_Url_"></a>
 <a id="Vercel_AI_OpenAI_OpenAIImageFile_Url"></a>
@@ -119,7 +100,7 @@ URL to download when the file is a URL image.
 
 **Value:** [string](https://learn.microsoft.com/dotnet/api/system.string)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModel.cs#L82)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModel.cs#L81)
 
 ## Methods
 
@@ -144,4 +125,4 @@ Creates an image file that is downloaded from `url` before the edit is sent.
 
 **Returns:** [OpenAIImageFile](./)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModel.cs#L73)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/OpenAI/Image/OpenAIImageModel.cs#L72)

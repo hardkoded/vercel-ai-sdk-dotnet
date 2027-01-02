@@ -23,7 +23,7 @@ One `doGenerate` result.
 
 **Inheritance:** [object](https://learn.microsoft.com/dotnet/api/system.object)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L149)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L135)
 
 ## Constructors
 
@@ -52,7 +52,7 @@ Creates a result.
 | `isRetryable` | [bool?](https://learn.microsoft.com/dotnet/api/system.boolean) |  |
 | `mediaTypes` | [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1) |  |
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L152)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L138)
 
 ## Properties
 
@@ -71,7 +71,7 @@ Image payloads: base64 strings or byte arrays.
 
 **Value:** [IReadOnlyList&lt;object&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L172)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L158)
 
 <a id="Vercel_AI_Operations_ImageModelResult_IsRetryable_"></a>
 <a id="Vercel_AI_Operations_ImageModelResult_IsRetryable"></a>
@@ -88,7 +88,7 @@ When false, an empty image list is terminal.
 
 **Value:** [bool?](https://learn.microsoft.com/dotnet/api/system.boolean)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L190)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L176)
 
 <a id="Vercel_AI_Operations_ImageModelResult_MediaTypes_"></a>
 <a id="Vercel_AI_Operations_ImageModelResult_MediaTypes"></a>
@@ -105,7 +105,7 @@ Optional IANA media types corresponding positionally to [Images](#Vercel_AI_Oper
 
 **Value:** [IReadOnlyList&lt;string&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L175)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L161)
 
 <a id="Vercel_AI_Operations_ImageModelResult_ProviderMetadata_"></a>
 <a id="Vercel_AI_Operations_ImageModelResult_ProviderMetadata"></a>
@@ -122,7 +122,7 @@ Provider metadata, including per-image arrays.
 
 **Value:** [JsonElement?](https://learn.microsoft.com/dotnet/api/system.text.json.jsonelement)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L184)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L170)
 
 <a id="Vercel_AI_Operations_ImageModelResult_Response_"></a>
 <a id="Vercel_AI_Operations_ImageModelResult_Response"></a>
@@ -139,7 +139,7 @@ Response metadata.
 
 **Value:** [ProviderResponse](/api/Vercel.AI.Operations/ProviderResponse/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L187)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L173)
 
 <a id="Vercel_AI_Operations_ImageModelResult_Usage_"></a>
 <a id="Vercel_AI_Operations_ImageModelResult_Usage"></a>
@@ -156,7 +156,7 @@ Token usage. Null when the provider omitted it.
 
 **Value:** [ImageModelUsage](/api/Vercel.AI.Provider/ImageModelUsage/)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L181)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L167)
 
 <a id="Vercel_AI_Operations_ImageModelResult_Warnings_"></a>
 <a id="Vercel_AI_Operations_ImageModelResult_Warnings"></a>
@@ -173,4 +173,4 @@ Warnings from this call.
 
 **Value:** [IReadOnlyList&lt;OperationWarning&gt;](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1)
 
-[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L178)
+[View source](https://github.com/hardkoded/vercel-ai-sdk-dotnet/blob/main/src/Vercel.AI/Operations/GenerateImage.cs#L164)

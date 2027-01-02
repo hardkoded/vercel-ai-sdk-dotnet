@@ -40,7 +40,7 @@ public sealed class DoGenerateImageEditingTests
             Files =
                 downloadTarget == "image"
                     ? new[] { OpenAIImageFile.FromUrl("https://example.com/image.png") }
-                    : new[] { new OpenAIImageFile(png, "image/png", "image.png") },
+                    : new[] { new OpenAIImageFile(png, "image/png") },
             Mask =
                 downloadTarget == "mask"
                     ? OpenAIImageFile.FromUrl("https://example.com/mask.png")
