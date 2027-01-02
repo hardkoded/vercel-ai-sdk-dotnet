@@ -411,11 +411,10 @@ public static class UploadFile
 public sealed class SkillFile
 {
     /// <summary>Creates a skill file.</summary>
-    public SkillFile(string? path, object? data, string? mediaType = null)
+    public SkillFile(string? path, object? data)
     {
         Path = path;
         Data = data;
-        MediaType = mediaType;
     }
 
     /// <summary>Path inside the skill.</summary>
@@ -423,20 +422,16 @@ public sealed class SkillFile
 
     /// <summary>Tagged data or a bytes/string shorthand.</summary>
     public object? Data { get; }
-
-    /// <summary>Optional media type.</summary>
-    public string? MediaType { get; }
 }
 
 /// <summary>Normalized skill file passed to the provider.</summary>
 public sealed class SkillFilePayload
 {
     /// <summary>Creates a payload.</summary>
-    public SkillFilePayload(string? path, UploadData data, string? mediaType = null)
+    public SkillFilePayload(string? path, UploadData data)
     {
         Path = path;
         Data = data;
-        MediaType = mediaType;
     }
 
     /// <summary>Path inside the skill.</summary>
@@ -444,9 +439,6 @@ public sealed class SkillFilePayload
 
     /// <summary>Tagged data.</summary>
     public UploadData Data { get; }
-
-    /// <summary>Media type.</summary>
-    public string? MediaType { get; }
 }
 
 /// <summary>Arguments for a skill upload.</summary>
@@ -581,7 +573,7 @@ public static class UploadSkill
         foreach (var file in request.Files)
         {
             var data = file.Data is UploadData tagged ? tagged : new UploadData("data", file.Data);
-            files.Add(new SkillFilePayload(file.Path, data, file.MediaType));
+            files.Add(new SkillFilePayload(file.Path, data));
         }
 
         return await store
